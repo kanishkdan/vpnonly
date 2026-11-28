@@ -690,6 +690,6 @@ figure.trypop { margin: 26px 0 30px; display: grid; justify-items: center; gap: 
   .buybar[hidden] { display: none; }
   .buybar span { font-size: 14.5px; color: var(--text); }
   .buybar b { color: var(--ink); }
-  .buybar .btn { height: 40px; padding: 0 18px; font-size: 15px; border-radius: 9px; }
+  .buybar .btn { flex: none; white-space: nowrap; height: 40px; padding: 0 18px; font-size: 15px; border-radius: 9px; }
 }
 @media (max-width: 759px) and (prefers-reduced-motion: reduce) { .buybar, .buybar.show { transition: none; } }
