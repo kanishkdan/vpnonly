@@ -11,6 +11,7 @@
 set -euo pipefail
 
 CLIENT_IP="${CLIENT_IP:-10.5.0.2}"      # NordLynx always assigns 10.5.0.2
+MTU=1420                                # NordLynx's; an imported config may set its own
 NORD_ASKED="${COUNTRY:+1}"              # an explicit COUNTRY means NordVPN
 COUNTRY="${COUNTRY:-sg}"
 ANCHOR="com.apple/vpnonly-cli"
@@ -95,18 +96,19 @@ pfctl -s rules 2>/dev/null | grep -Eq '^[[:space:]]*anchor "com\.apple/\*" all[[
 
 # --- pick a server -----------------------------------------------------------
 # The easy path: a WireGuard .conf from any provider. parse-wg.py pulls out the
-# endpoint, the server key and the tunnel address, so nothing has to be typed
-# by hand or guessed at.
+# endpoint, the server key, the tunnel address and the MTU, so nothing has to
+# be typed by hand or guessed at.
 if [ -n "$PROVIDER_CONF" ]; then
     [ -f "$PROVIDER_CONF" ] || { echo "no such file: $PROVIDER_CONF"; exit 1; }
     PARSED=$("$DIR/parse-wg.py" "$PROVIDER_CONF" "$CONF/wg-session.conf") || exit 1
     CLIENT_IP=$(echo "$PARSED" | awk '{print $1}')
     ENDPOINT=$(echo "$PARSED" | awk '{print $2}')
+    MTU=$(echo "$PARSED" | awk '{print $3}')
     STATION="${ENDPOINT%:*}"; PORT="${ENDPOINT##*:}"
     HOST="$STATION"
     PUBKEY=""            # already in the parsed session file
     FROM_CONF=1
-    echo "config: $PROVIDER_CONF  (tunnel address $CLIENT_IP)"
+    echo "config: $PROVIDER_CONF  (tunnel address $CLIENT_IP, MTU $MTU)"
 elif [ -n "${ENDPOINT:-}" ]; then
     STATION="${ENDPOINT%:*}"; PORT="${ENDPOINT##*:}"
     PUBKEY="${PEER_KEY:?set PEER_KEY=<server public key> when using ENDPOINT}"
@@ -177,7 +179,7 @@ else
         peer "$PUBKEY" endpoint "$STATION:$PORT" \
         allowed-ips 0.0.0.0/0 persistent-keepalive 25
 fi
-ifconfig "$IF" inet "$CLIENT_IP" "$CLIENT_IP" netmask 255.255.255.255 mtu 1420 up
+ifconfig "$IF" inet "$CLIENT_IP" "$CLIENT_IP" netmask 255.255.255.255 mtu "$MTU" up
 
 printf '%s\n' "$IF" > "$CONF/tunnel-if"
 printf '%s\n' "$CLIENT_IP" > "$CONF/tunnel-ip"

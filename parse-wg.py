@@ -5,10 +5,10 @@ Providers hand out wg-quick configs, which carry Address/DNS/MTU/PostUp lines
 that plain `wg setconf` rejects outright. This keeps the session fields, drops
 the rest, and reports the tunnel's IPv4 address separately (the firewall needs
 it for NAT: Nord uses 10.5.0.2, Mullvad hands out 10.64.x.x, self-hosted is
-anything at all).
+anything at all) along with the MTU for the interface (1420 when unset).
 
 usage: parse-wg.py <provider.conf> <out.conf>
-prints: "<ipv4> <endpoint>" on success, message on stderr + exit 1 on failure.
+prints: "<ipv4> <endpoint> <mtu>" on success, message on stderr + exit 1 on failure.
 
 Deliberately hand-rolled rather than configparser: these files show up with
 BOMs, CRLFs, comments mid-section, duplicate keys and stray lines before the
@@ -36,7 +36,7 @@ def parse(text):
         key = key.strip().lower()
         value = value.strip()
         # strip trailing comments, but never inside a key/endpoint value
-        if key in ("address", "dns", "allowedips") and "#" in value:
+        if key in ("address", "dns", "allowedips", "mtu") and "#" in value:
             value = value.split("#", 1)[0].strip()
         target = iface if section == "interface" else peer
         target.setdefault(key, value)      # first occurrence wins
@@ -87,6 +87,12 @@ def main():
         print("endpoint doesn't look like host:port — got %r" % endpoint, file=sys.stderr)
         return 1
 
+    # Same rule as the app's engine: 1280 is IPv6's minimum, 1500 Ethernet's.
+    mtu = iface.get("mtu", "1420")
+    if not (mtu.isascii() and mtu.isdigit() and 1280 <= int(mtu) <= 1500):
+        print("config has an invalid MTU %r (use 1280 to 1500)" % mtu, file=sys.stderr)
+        return 1
+
     out = ["[Interface]", "PrivateKey = %s" % priv, "", "[Peer]",
            "PublicKey = %s" % pub]
     if psk:
@@ -101,7 +107,7 @@ def main():
         print("cannot write: %s" % exc, file=sys.stderr)
         return 1
 
-    print("%s %s" % (ip4, endpoint))
+    print("%s %s %d" % (ip4, endpoint, int(mtu)))
     return 0
 
 

@@ -25,7 +25,7 @@ SELF="$DIR/$(basename "$SELF")"
 # you, before any sudo: it only reads your file and writes your own config
 # directory, so there is nothing to ask a password for.
 import_conf() {
-    local src="${1:-}" conf="$HOME/.config/vpnonly" tmp parsed
+    local src="${1:-}" conf="$HOME/.config/vpnonly" tmp parsed ip ep mtu
     [ "$(id -u)" != 0 ] || { echo "run vpnonly import without sudo"; return 1; }
     [ -n "$src" ] || { echo "usage: vpnonly import <provider.conf>"; return 1; }
     [ -f "$src" ] || { echo "no such file: $src"; return 1; }
@@ -38,7 +38,8 @@ import_conf() {
     # then swap it in whole so a failed copy never leaves half a config.
     cp "$src" "$tmp" && chmod 600 "$tmp" && mv -f "$tmp" "$conf/provider.conf" ||
         { rm -f "$tmp"; return 1; }
-    echo "Saved $(basename "$src") (server ${parsed#* }, tunnel address ${parsed%% *})."
+    read -r ip ep mtu <<< "$parsed"
+    echo "Saved $(basename "$src") (server $ep, tunnel address $ip, MTU $mtu)."
     echo "vpnonly connects with it from now on. Run vpnonly and turn an app on."
     if [ -s "$conf/tunnel-if" ] && ifconfig "$(cat "$conf/tunnel-if")" >/dev/null 2>&1; then
         echo "The tunnel is up now: press D in vpnonly first, so it reconnects with this."
