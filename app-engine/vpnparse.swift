@@ -141,7 +141,7 @@ private func parseWG(input: String, output: String) {
         guard let section, let equals = line.firstIndex(of: "=") else { continue }
         let key = line[..<equals].trimmingCharacters(in: .whitespaces).lowercased()
         var value = line[line.index(after: equals)...].trimmingCharacters(in: .whitespaces)
-        if ["address", "dns", "allowedips"].contains(key), let hash = value.firstIndex(of: "#") {
+        if ["address", "dns", "allowedips", "mtu"].contains(key), let hash = value.firstIndex(of: "#") {
             value = value[..<hash].trimmingCharacters(in: .whitespaces)
         }
         if section == "interface" {
@@ -156,6 +156,14 @@ private func parseWG(input: String, output: String) {
     guard let publicKey = peer["publickey"], validBase64Key(publicKey) else { fail("config is missing a valid PublicKey") }
     guard let endpoint = peer["endpoint"], validEndpoint(endpoint) else { fail("config has an invalid Endpoint") }
     if let psk = peer["presharedkey"], !validBase64Key(psk) { fail("config has an invalid PresharedKey") }
+    // MTU is optional. When given it must be a plain number WireGuard and the
+    // utun can use; 1280 is IPv6's minimum and 1500 is Ethernet's.
+    var mtu = 1420
+    if let raw = interface["mtu"] {
+        guard raw.allSatisfy(\.isASCII), raw.allSatisfy(\.isNumber), let n = Int(raw),
+              (1280...1500).contains(n) else { fail("config has an invalid MTU (use 1280 to 1500)") }
+        mtu = n
+    }
 
     let ipv4 = address.replacingOccurrences(of: ";", with: ",")
         .split(separator: ",")
@@ -180,7 +188,7 @@ private func parseWG(input: String, output: String) {
     if let psk = peer["presharedkey"] { lines.append("PresharedKey = \(psk)") }
     lines += ["Endpoint = \(endpoint)", "AllowedIPs = \(allowed4)", "PersistentKeepalive = 25", ""]
     writePrivateFile(lines.joined(separator: "\n"), to: output)
-    print("\(ipv4) \(endpoint)")
+    print("\(ipv4) \(endpoint) \(mtu)")
 }
 
 let args = CommandLine.arguments

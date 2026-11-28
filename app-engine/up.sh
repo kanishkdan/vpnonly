@@ -490,6 +490,7 @@ write_nord_peer() {
     } > "$WGSET"
 }
 
+MTU=
 case "$MODE" in
 # ── NordVPN: their API hands us a server for the country you picked ─────────
 nord)
@@ -562,12 +563,22 @@ profile)
     PARSED=$("$VPNPARSE" wg-config "$PROFILE_TMP" "$WGSET" 2>&1) || { echo "BADCONFIG: $PARSED"; exit 8; }
     CLIENT_IP=$(echo "$PARSED" | awk '{print $1}')
     LABEL=$(echo "$PARSED" | awk '{print $2}')
+    MTU=$(echo "$PARSED" | awk '{print $3}')
     ;;
 *)
     echo "usage: up.sh <user> nord|profile <arg>"; exit 1 ;;
 esac
 
 [ -x "$DIR0/vpnrun" ] || { echo "vpnrun missing from engine"; exit 1; }
+# Imported configs may set MTU; NordVPN and configs without one use 1420.
+case "$MTU" in
+    '') MTU=1420 ;;
+    *[!0-9]*) echo "provider returned an invalid MTU" >&2; exit 1 ;;
+esac
+[ "$MTU" -ge 1280 ] && [ "$MTU" -le 1500 ] || {
+    echo "provider returned an invalid MTU" >&2
+    exit 1
+}
 valid_ipv4 "$CLIENT_IP" || {
     echo "provider returned an invalid tunnel address" >&2
     exit 1
@@ -698,7 +709,7 @@ done
     }
 
 "$WG" setconf "$NEW_IF" "$WGSET"
-ifconfig "$NEW_IF" inet "$CLIENT_IP" "$CLIENT_IP" netmask 255.255.255.255 mtu 1420 up
+ifconfig "$NEW_IF" inet "$CLIENT_IP" "$CLIENT_IP" netmask 255.255.255.255 mtu "$MTU" up
 
 # A local utun is not a connection. Temporarily use a one-second keepalive to
 # force a WireGuard initiation, and do not publish ownership state or report

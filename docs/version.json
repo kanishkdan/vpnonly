@@ -1,5 +1,5 @@
 {
-  "version": "1.9.30",
+  "version": "1.9.31",
   "url": "https://vpnonly.app/",
-  "notes": "Stops VPN traffic from waking your Mac while it's asleep, which could run the battery down overnight with the lid closed."
+  "notes": "Folx and other download managers can be switched on again, imported WireGuard configs keep their own MTU, and the quit, setup and uninstall dialogs are clearer."
 }
