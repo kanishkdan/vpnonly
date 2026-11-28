@@ -450,12 +450,44 @@ figure.trypop { margin: 26px 0 30px; display: grid; justify-items: center; gap: 
 .steps b { display: block; margin-bottom: 4px; color: var(--ink); font-size: 17px; font-weight: 650; }
 .more { margin-top: 30px; font-size: 16px; }
 
+/* what people say: one row of quotes that drifts left for ever (site.js
+   clones the row so it loops without a jump). It stops while you hover or
+   press Pause. Without the script, or for anyone who asked their system for
+   less motion, it's a plain row you can swipe. */
+.say-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.quotes-pause {
+  flex: none; padding: 7px 15px; border-radius: 999px; border: 1px solid var(--line); background: var(--card);
+  color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.quotes-pause:hover { background: var(--soft); }
+.quotes {
+  margin-top: 34px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+.quotes::-webkit-scrollbar { display: none; }
+.quotes-track {
+  display: flex; gap: 18px; width: max-content; padding: 2px max(20px, calc((100vw - 1160px) / 2 + 20px));
+}
+.quote {
+  flex: none; width: min(360px, 80vw); scroll-snap-align: center; margin: 0; padding: 22px 22px 20px;
+  border-radius: 18px; background: var(--card); border: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 18px;
+}
+.quote blockquote { margin: 0; font-size: 16px; line-height: 1.6; color: var(--text); text-wrap: pretty; }
+.quote figcaption { margin-top: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.quote .ini {
+  flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--soft); border: 1px solid var(--line); color: var(--ink); font-size: 13px; font-weight: 650;
+}
+.quotes.loop { overflow: hidden; scroll-snap-type: none; }
+.quotes.loop .quotes-track { padding-left: 0; padding-right: 0; animation: quotes-drift var(--loop, 60s) linear infinite; }
+.quotes.loop:hover .quotes-track, .quotes.paused .quotes-track { animation-play-state: paused; }
+@keyframes quotes-drift { to { transform: translateX(calc(-1 * var(--shift, 50%))); } }
+@media (prefers-reduced-motion: reduce) { .quotes.loop .quotes-track { animation: none; } }
+
 /* the maker: one small card that rises, straightens and settles in the
    middle as it scrolls into view */
-.quotes { margin-top: 30px; display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
-.quote { margin: 0; padding: 22px 22px 20px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; }
-.quote blockquote { margin: 0; font-size: 16.5px; line-height: 1.6; color: var(--text); text-wrap: pretty; }
-.quote figcaption { margin-top: auto; font-size: 14px; font-weight: 600; color: var(--muted); }
 .note-card {
   max-width: 440px; margin: 0 auto; padding: 34px 30px 28px; text-align: center;
   border-radius: 22px; background: var(--card); border: 1px solid var(--line);

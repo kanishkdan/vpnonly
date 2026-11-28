@@ -23,3 +23,38 @@
   if (phone.addEventListener) phone.addEventListener("change", update);
   bar.hidden = false;
 })();
+
+// What people say: the row of quotes loops for ever. It's cloned enough times
+// to cover the widest screen, then slides left by exactly one row and starts
+// again, so the copy takes the original's place without a jump. About 40px a
+// second, however many quotes there are. Anyone who asked their system for
+// less motion keeps the plain row, which they can swipe.
+(() => {
+  const box = document.querySelector(".quotes");
+  const track = box && box.querySelector(".quotes-track");
+  if (!track || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cards = [...track.children];
+  box.classList.add("loop");
+  const row = cards.at(-1).offsetLeft + cards.at(-1).offsetWidth - cards[0].offsetLeft;
+  if (row < 1) { box.classList.remove("loop"); return; }
+  const copies = Math.ceil(Math.max(innerWidth, screen.width || 0) / row) + 1;
+  for (let n = 0; n < copies; n++) {
+    cards.forEach(card => {
+      const copy = card.cloneNode(true);
+      copy.setAttribute("aria-hidden", "true");
+      copy.inert = true;
+      track.appendChild(copy);
+    });
+  }
+  const shift = track.children[cards.length].offsetLeft - cards[0].offsetLeft;
+  box.style.setProperty("--shift", `${shift}px`);
+  box.style.setProperty("--loop", `${Math.round(shift / 40)}s`);
+  const pause = document.querySelector(".quotes-pause");
+  if (!pause) return;
+  pause.hidden = false;
+  pause.addEventListener("click", () => {
+    const paused = box.classList.toggle("paused");
+    pause.setAttribute("aria-pressed", String(paused));
+    pause.textContent = paused ? "Play" : "Pause";
+  });
+})();
