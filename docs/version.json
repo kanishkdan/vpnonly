@@ -1,5 +1,5 @@
 {
-  "version": "1.9.31",
+  "version": "1.9.32",
   "url": "https://vpnonly.app/",
-  "notes": "Folx and other download managers can be switched on again, imported WireGuard configs keep their own MTU, and the quit, setup and uninstall dialogs are clearer."
+  "notes": "Fixes VPNonly failing to connect after the last update, and importing more configs from the same provider now adds them instead of replacing them."
 }

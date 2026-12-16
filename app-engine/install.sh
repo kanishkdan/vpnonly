@@ -424,10 +424,25 @@ safe_root_file "$OWNER_FILE" 0 1024 &&
     exit 1
 }
 
-cp "$SRC/up.sh" "$SRC/down.sh" "$SRC/run.sh" "$SRC/route.sh" "$SRC/group.sh" "$SRC/status.sh" "$SRC/uninstall.sh" "$DEST/"
-cp "$SRC/THIRD-PARTY-NOTICES.txt" "$SRC/wireguard-tools-GPLv2.txt" "$SRC/wireguard-go-MIT.txt" "$DEST/" 2>/dev/null || true
-cp "$SRC/vpnrun" "$DEST/vpnrun"
-cp "$SRC/bin/wg" "$SRC/bin/wireguard-go" "$SRC/bin/vpnparse" "$DEST/bin/"
+# Replace each file with a new one instead of writing over it. On Apple
+# Silicon, copying new bytes over a signed program that is already on disk
+# keeps the kernel's cached signature for the old bytes, and macOS then kills
+# the program the moment it starts ("Killed: 9"). A copy beside it, renamed
+# into place, is a new file with its own signature.
+replace_file() {
+    local src="$1" dst="$2" tmp
+    tmp=$(mktemp "$(dirname "$dst")/.$(basename "$dst").XXXXXX") || return 1
+    cp "$src" "$tmp" && mv -f "$tmp" "$dst" || { rm -f "$tmp"; return 1; }
+}
+for f in up.sh down.sh run.sh route.sh group.sh status.sh uninstall.sh vpnrun; do
+    replace_file "$SRC/$f" "$DEST/$f"
+done
+for f in THIRD-PARTY-NOTICES.txt wireguard-tools-GPLv2.txt wireguard-go-MIT.txt; do
+    [ -f "$SRC/$f" ] && replace_file "$SRC/$f" "$DEST/$f" || true
+done
+for f in wg wireguard-go vpnparse; do
+    replace_file "$SRC/bin/$f" "$DEST/bin/$f"
+done
 chown -R root:wheel "$INSTALL_ROOT"
 chmod 755 "$INSTALL_ROOT" "$DEST" "$DEST/bin" "$DEST"/*.sh "$DEST/vpnrun" "$DEST/bin/"*
 TMP=$(mktemp)

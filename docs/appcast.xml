@@ -7,13 +7,25 @@
     <language>en</language>
 
     <item>
+      <title>Version 1.9.32</title>
+      <pubDate>Wed, 16 Dec 2026 09:02:31 +0530</pubDate>
+      <sparkle:version>1.9.32</sparkle:version>
+      <sparkle:shortVersionString>1.9.32</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<p>Fixes VPNonly failing to connect after the last update, and importing more configs from the same provider now adds them instead of replacing them.</p>]]></description>
+      <enclosure url="https://vpnonly.app/VPNonly-1.9.32.zip"
+                 sparkle:edSignature="7CTbRKfkCS2Uky4hVicvNTaYH38/ep1ewc/KYK8Nr4GjOMA2jZCsCP2zKyja+LqHf4mftPi3TP36Eh24Y5cpDg=="
+                 length="3423495"
+                 type="application/octet-stream" />
+    </item>
+    <item>
       <title>Version 1.9.31</title>
       <pubDate>Sat, 28 Nov 2026 12:39:19 +0530</pubDate>
       <sparkle:version>1.9.31</sparkle:version>
       <sparkle:shortVersionString>1.9.31</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
       <description><![CDATA[<p>Folx and other download managers can be switched on again, imported WireGuard configs keep their own MTU, and the quit, setup and uninstall dialogs are clearer.</p>]]></description>
-      <enclosure url="https://vpnonly.app/VPNonly-1.9.31.zip"
+      <enclosure url="https://github.com/kanishkdan/vpnonly/releases/download/v1.9.31/VPNonly-1.9.31.zip"
                  sparkle:edSignature="UtEAoS7/t6QC59Wjc7PvXwOXP+ddB8OjYGa77DzxAqRAWNKKOCSq1P+gRKOh5JFeKGkUJMc30X8QDzfeWrXoDw=="
                  length="3407642"
                  type="application/octet-stream" />
