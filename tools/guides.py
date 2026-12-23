@@ -42,6 +42,10 @@ GUIDES = {
         "Checked against each provider's own docs: who supports it on macOS, who doesn't, and the limits."),
     "split-tunneling-apps-mac.html": ("glyph:table", "Split tunneling apps for Mac, compared",
         "VPNonly, SplitTunnel and AppLanes side by side: price, how each routes apps, and which fits your setup."),
+    "splittunnel-vs-vpnonly-mac.html": ("glyph:table", "SplitTunnel vs VPNonly for Mac",
+        "A subscription that sits next to any VPN, or a one-time app that replaces it. When to pick which."),
+    "mullvad-qbittorrent-mac.html": ("logo:mullvad", "Only qBittorrent through Mullvad on a Mac",
+        "Mullvad's app can't do it. A WireGuard config can, with a kill switch."),
     "vpn-one-app-mac.html": ("img:google-chrome", "How to use a VPN for only one app on Mac",
         "Three approaches compared: per-app tools, a virtual machine, or PF and WireGuard yourself.",
         "Just your browser",
@@ -90,8 +94,8 @@ GUIDES = {
 
 # Guides that never take the homepage's "newest" slot. A comparison sends
 # readers to competitors, which is fine on the guides page but not as the
-# first thing a buyer sees.
-HOME_SKIP = {"split-tunneling-apps-mac.html"}
+# first thing a buyer sees. The qBittorrent one would repeat the torrent card.
+HOME_SKIP = {"split-tunneling-apps-mac.html", "splittunnel-vs-vpnonly-mac.html", "mullvad-qbittorrent-mac.html"}
 
 # After the newest guide, the homepage shows these, in this order.
 PINNED = ["torrent-vpn-only-mac.html", "vpn-one-app-mac.html", "whatsapp-calls-mac-uae.html",

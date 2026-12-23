@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Only qBittorrent through Mullvad on a Mac</title>
+<meta name="description" content="Mullvad's Mac app can leave apps out of the VPN, but it can't put just qBittorrent on it. How to do that with a Mullvad WireGuard config, with a kill switch.">
+<link rel="canonical" href="https://vpnonly.app/guides/mullvad-qbittorrent-mac.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="VPNonly">
+<meta property="og:url" content="https://vpnonly.app/guides/mullvad-qbittorrent-mac.html">
+<meta property="og:title" content="Only qBittorrent through Mullvad on a Mac">
+<meta property="og:description" content="Mullvad's Mac app can leave apps out of the VPN, but it can't put just qBittorrent on it. How to do that with a Mullvad WireGuard config, with a kill switch.">
+<meta property="og:image" content="https://vpnonly.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kanishkrazdan">
+<meta name="twitter:title" content="Only qBittorrent through Mullvad on a Mac">
+<meta name="twitter:description" content="Mullvad's Mac app can leave apps out of the VPN, but it can't put just qBittorrent on it. How to do that with a Mullvad WireGuard config, with a kill switch.">
+<meta name="twitter:image" content="https://vpnonly.app/og.png">
+<link rel="icon" type="image/png" href="../icon.png">
+<link rel="stylesheet" href="../site.css">
+<script>
+  // Count visits on the real site only, never on a local preview.
+  if (location.hostname === "vpnonly.app") {
+    const gc = document.createElement("script");
+    gc.async = true;
+    gc.src = "//gc.zgo.at/count.js";
+    gc.dataset.goatcounter = "https://vpnonly.goatcounter.com/count";
+    document.head.appendChild(gc);
+    const cf = document.createElement("script");
+    cf.defer = true;
+    cf.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    cf.dataset.cfBeacon = '{"token": "7c46f36f17e44f7693519b06b101987a"}';
+    document.head.appendChild(cf);
+  }
+</script>
+<script type="speculationrules">
+{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*.zip"}}]}, "eagerness": "moderate"}]}
+</script>
+<script src="../site.js" defer></script>
+</head>
+<body>
+<div class="shell">
+
+<header class="wrap nav">
+  <a class="brand" href="../">
+    <svg viewBox="0 0 26 30" aria-hidden="true"><path d="M13 1l11 4v9c0 7.5-4.8 13.6-11 15C6.8 27.6 2 21.5 2 14V5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M13 1l-11 4v9c0 7.5 4.8 13.6 11 15z" fill="currentColor"/></svg>
+    VPNonly
+  </a>
+  <nav aria-label="Site">
+    <a href="../how-it-works.html">How it works</a>
+    <a href="./" aria-current="page">Guides</a>
+    <a href="../faq.html">FAQ</a>
+    <a href="../install.html">Install</a>
+    <a href="https://github.com/kanishkdan/vpnonly">GitHub</a>
+  </nav>
+  <a class="nav-buy" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-nav-mullvad-qbittorrent-mac">Buy · $19</a>
+</header>
+
+<div class="solo">
+<p class="crumb"><a href="./">Guides</a></p>
+<h1>Only qBittorrent through Mullvad on a Mac</h1>
+<p>Mullvad's Mac app can leave apps out of the VPN. It can't do the reverse, where qBittorrent is on Mullvad and nothing else is. Mullvad's <a href="https://mullvad.net/en/help/split-tunneling-with-the-mullvad-app">help page</a> says it isn't planning to add that.</p>
+<p>Your account does come with standard WireGuard configs, though. Point a per-app tool at one and you get exactly that: qBittorrent on Mullvad, and your browser, calls and everything else on your normal connection.</p>
+
+<h2>1. Get your Mullvad config</h2>
+<ol>
+  <li>Sign in at <a href="https://mullvad.net/en/account/wireguard-config">mullvad.net &rarr; WireGuard configuration</a>.</li>
+  <li>Generate a key, choose the countries you want, and download the zip.</li>
+  <li>Disconnect and quit Mullvad's own app. You don't need it for this, and two VPNs sharing one Mac firewall get in each other's way.</li>
+</ol>
+
+<h2>2. Put qBittorrent on it</h2>
+<ol>
+  <li>Install <a href="../">VPNonly</a> and open the <strong>&ctdot;</strong> menu &rarr; <strong>Import WireGuard config…</strong>. Choose the whole zip, then pick a country from the menu at the bottom.</li>
+  <li>If you ever tied qBittorrent to a VPN interface, open its preferences, go to <strong>Advanced</strong> and set <strong>Network interface</strong> back to any interface. The old one goes away when Mullvad's app quits, and qBittorrent won't connect without it.</li>
+  <li>Find qBittorrent in the list and switch it on. It closes and reopens once.</li>
+  <li>Click <strong>Check</strong>. It shows the address qBittorrent is using next to your Mac's own. They should differ.</li>
+</ol>
+
+<h2>If the VPN drops</h2>
+<p>qBittorrent is cut off until the tunnel is back. It doesn't fall back to your normal connection, and you don't have to bind anything yourself. VPNonly reconnects on its own after a network change.</p>
+
+<h2>Port forwarding</h2>
+<p>Mullvad <a href="https://mullvad.net/en/blog/removing-the-support-for-forwarded-ports">removed port forwarding in 2023</a>, and VPNonly doesn't add it back. Downloads work normally. Seeding can be slower, because other people can't start connections to you. That's the same on Mullvad whichever app you use.</p>
+
+<h2>Worth knowing</h2>
+<ul>
+  <li><strong>DNS:</strong> lookups go through your normal resolver, so your ISP can see which tracker names qBittorrent looks up, though not the traffic.</li>
+  <li><strong>IPv6:</strong> apps on the VPN use IPv4 only, so nothing gets out over IPv6.</li>
+  <li><strong>Transmission</strong> works the same way. <a href="torrent-vpn-only-mac.html">The torrent guide</a> covers the details, whichever VPN you use.</li>
+</ul>
+<p>A VPN changes the address other peers see. It doesn't change what's legal to download where you live.</p>
+<p class="cta"><a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-mullvad-qbittorrent-mac">Buy for Apple Silicon — $19</a></p>
+<p class="note">The app’s <a href="https://github.com/kanishkdan/vpnonly/tree/main/app-engine">exact privileged engine source</a> is public and MIT licensed.</p>
+<h2>More guides</h2>
+<p><a href="mullvad-split-tunneling-mac.html">Mullvad split tunneling on Mac</a> · <a href="torrent-vpn-only-mac.html">Torrents through any VPN</a> · <a href="split-tunneling-apps-mac.html">Split tunneling apps, compared</a></p>
+</div>
+
+</div>
+<footer class="wrap foot">
+  <span class="me">Made by <a href="https://x.com/kanishkrazdan">Kanishk</a></span>
+  <a href="./">Guides</a>
+  <a href="../download.html">Download</a>
+  <a href="https://customer.dodopayments.com/login/bus_0NlVlYzwOq7gzrk1tWl0u">Your purchases</a>
+  <a href="../changelog.html">Changelog</a>
+  <a href="../terms.html">Terms &amp; privacy</a>
+</footer>
+<div class="buybar" hidden>
+  <span><b>VPNonly</b> · $19 · Apple Silicon</span>
+  <a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-bar-mullvad-qbittorrent-mac">Get it</a>
+</div>
+</body>
+</html>

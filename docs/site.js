@@ -58,3 +58,17 @@
     pause.textContent = paused ? "Play" : "Pause";
   });
 })();
+
+// The price goes from $19 to $29 on January 1, 2027. Until then every buy
+// button says so. The note stops by itself once December 31 is over in every
+// time zone, so it can't outlive the offer.
+(() => {
+  if (Date.now() >= Date.UTC(2027, 0, 1, 12)) return;
+  document.querySelectorAll('a.btn[href*="get-vpnonly"]').forEach(btn => {
+    if (btn.closest(".buybar")) return;
+    const note = document.createElement("p");
+    note.className = "deal";
+    note.innerHTML = "<b>$19 until December 31.</b> $29 from January 1.";
+    (btn.closest(".cta") || btn).after(note);
+  });
+})();

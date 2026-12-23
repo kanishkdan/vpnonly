@@ -450,6 +450,10 @@ figure.trypop { margin: 26px 0 30px; display: grid; justify-items: center; gap: 
 .steps b { display: block; margin-bottom: 4px; color: var(--ink); font-size: 17px; font-weight: 650; }
 .more { margin-top: 30px; font-size: 16px; }
 
+/* the price-change note under each buy button (site.js) */
+.deal { margin-top: 12px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.deal b { color: var(--ink); font-weight: 650; }
+
 /* what people say: one row of quotes that drifts left for ever (site.js
    clones the row so it loops without a jump). It stops while you hover or
    press Pause. Without the script, or for anyone who asked their system for

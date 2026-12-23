@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SplitTunnel vs VPNonly for Mac</title>
+<meta name="description" content="SplitTunnel is a subscription that works alongside any VPN app. VPNonly is a one-time purchase that connects to your provider itself. Which one fits, checked December 2026.">
+<link rel="canonical" href="https://vpnonly.app/guides/splittunnel-vs-vpnonly-mac.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="VPNonly">
+<meta property="og:url" content="https://vpnonly.app/guides/splittunnel-vs-vpnonly-mac.html">
+<meta property="og:title" content="SplitTunnel vs VPNonly for Mac">
+<meta property="og:description" content="SplitTunnel is a subscription that works alongside any VPN app. VPNonly is a one-time purchase that connects to your provider itself. Which one fits, checked December 2026.">
+<meta property="og:image" content="https://vpnonly.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kanishkrazdan">
+<meta name="twitter:title" content="SplitTunnel vs VPNonly for Mac">
+<meta name="twitter:description" content="SplitTunnel is a subscription that works alongside any VPN app. VPNonly is a one-time purchase that connects to your provider itself. Which one fits, checked December 2026.">
+<meta name="twitter:image" content="https://vpnonly.app/og.png">
+<link rel="icon" type="image/png" href="../icon.png">
+<link rel="stylesheet" href="../site.css">
+<script>
+  // Count visits on the real site only, never on a local preview.
+  if (location.hostname === "vpnonly.app") {
+    const gc = document.createElement("script");
+    gc.async = true;
+    gc.src = "//gc.zgo.at/count.js";
+    gc.dataset.goatcounter = "https://vpnonly.goatcounter.com/count";
+    document.head.appendChild(gc);
+    const cf = document.createElement("script");
+    cf.defer = true;
+    cf.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    cf.dataset.cfBeacon = '{"token": "7c46f36f17e44f7693519b06b101987a"}';
+    document.head.appendChild(cf);
+  }
+</script>
+<script type="speculationrules">
+{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*.zip"}}]}, "eagerness": "moderate"}]}
+</script>
+<script src="../site.js" defer></script>
+</head>
+<body>
+<div class="shell">
+
+<header class="wrap nav">
+  <a class="brand" href="../">
+    <svg viewBox="0 0 26 30" aria-hidden="true"><path d="M13 1l11 4v9c0 7.5-4.8 13.6-11 15C6.8 27.6 2 21.5 2 14V5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M13 1l-11 4v9c0 7.5 4.8 13.6 11 15z" fill="currentColor"/></svg>
+    VPNonly
+  </a>
+  <nav aria-label="Site">
+    <a href="../how-it-works.html">How it works</a>
+    <a href="./" aria-current="page">Guides</a>
+    <a href="../faq.html">FAQ</a>
+    <a href="../install.html">Install</a>
+    <a href="https://github.com/kanishkdan/vpnonly">GitHub</a>
+  </nav>
+  <a class="nav-buy" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-nav-splittunnel-vs-vpnonly-mac">Buy · $19</a>
+</header>
+
+<div class="solo">
+<p class="crumb"><a href="./">Guides</a></p>
+<h1>SplitTunnel vs VPNonly for Mac</h1>
+<p><strong>Short answer:</strong> if your VPN is one your company gave you, get SplitTunnel. If you pay for NordVPN, Mullvad, Proton or another provider that supports WireGuard, and you only want one or two apps on it, VPNonly does that for a one-time price.</p>
+<p>I make VPNonly, so read this with that in mind. Everything about SplitTunnel comes from <a href="https://www.splittunnel.app/">its own website</a>, checked on 23 December 2026.</p>
+
+<h2>The real difference</h2>
+<p>SplitTunnel sits next to the VPN app you already run. The VPN stays connected for the whole Mac, and SplitTunnel decides which apps use it, which go direct and which get blocked.</p>
+<p>VPNonly replaces the VPN app. It connects to your provider itself, your Mac stays on its normal connection, and only the apps you switch on ever touch the tunnel.</p>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th></th><th>VPNonly</th><th>SplitTunnel</th></tr></thead>
+<tbody>
+<tr><td>Price</td><td>$19 once</td><td>$4.99 a month or $49 a year</td></tr>
+<tr><td>Macs</td><td>2</td><td>1 at a time</td></tr>
+<tr><td>Trying it</td><td>No trial; 14-day refund</td><td>7-day trial, no card; 30-day refund</td></tr>
+<tr><td>Your VPN app</td><td>Not needed</td><td>Keeps running</td></tr>
+<tr><td>Works with</td><td>NordVPN (access token) or any WireGuard config</td><td>Any VPN, including work ones</td></tr>
+<tr><td>Per app</td><td>On the VPN, or not</td><td>VPN, direct or blocked</td></tr>
+<tr><td>Blocks domains</td><td>No</td><td>Yes, with curated lists</td></tr>
+<tr><td>Mac</td><td>macOS 13 or later, Apple Silicon</td><td>macOS 13.5 or later</td></tr>
+<tr><td>Source code</td><td>Root engine and a free command-line version are published</td><td>Not stated</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Pick SplitTunnel if</h2>
+<ul>
+  <li><strong>You use a work VPN</strong> such as Cisco AnyConnect. It works with the client your company gave you. VPNonly can't.</li>
+  <li><strong>You also want a firewall.</strong> It can cut an app off from the internet or block domains. VPNonly only decides who uses the VPN.</li>
+  <li><strong>You have an Intel Mac.</strong> VPNonly needs Apple Silicon, so check SplitTunnel's trial on yours.</li>
+  <li><strong>You want to try before you pay.</strong> It has a 7-day trial. VPNonly has a 14-day refund instead.</li>
+</ul>
+
+<h2>Pick VPNonly if</h2>
+<ul>
+  <li><strong>You only need one or two apps on the VPN,</strong> and you'd rather the rest of your Mac never went near it.</li>
+  <li><strong>You're on NordVPN.</strong> Paste an access token and pick any Nord country, with Nord's own app closed. <a href="nordvpn-split-tunneling-mac.html">How that works</a>.</li>
+  <li><strong>You don't want another subscription,</strong> or you have two Macs.</li>
+  <li><strong>You want to read what runs as root.</strong> <a href="https://github.com/kanishkdan/vpnonly/tree/main/app-engine">The engine</a> is public.</li>
+</ul>
+<p>One customer who switched, Raymond, put it this way: “I canceled my Splittunnel subscription after using this app.”</p>
+
+<h2>What VPNonly can't do</h2>
+<p>It can't put Safari on the VPN, because WebKit hands its connections to separate system processes. DNS lookups go through your normal resolver, not the tunnel. And it isn't signed by Apple yet, so macOS asks you to allow it once in System Settings.</p>
+
+<p class="note">SplitTunnel's details come from its <a href="https://www.splittunnel.app/">home page</a> and <a href="https://www.splittunnel.app/pricing">pricing page</a>. If something here is out of date, tell me and I'll fix it.</p>
+<p class="cta"><a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-splittunnel-vs-vpnonly-mac">Buy for Apple Silicon — $19</a></p>
+<p class="note">The app’s <a href="https://github.com/kanishkdan/vpnonly/tree/main/app-engine">exact privileged engine source</a> is public and MIT licensed.</p>
+<h2>More guides</h2>
+<p><a href="split-tunneling-apps-mac.html">All the split tunneling apps, compared</a> · <a href="vpn-one-app-mac.html">How to use a VPN for only one app on Mac</a> · <a href="mac-vpn-split-tunneling.html">Which Mac VPNs have split tunneling</a></p>
+</div>
+
+</div>
+<footer class="wrap foot">
+  <span class="me">Made by <a href="https://x.com/kanishkrazdan">Kanishk</a></span>
+  <a href="./">Guides</a>
+  <a href="../download.html">Download</a>
+  <a href="https://customer.dodopayments.com/login/bus_0NlVlYzwOq7gzrk1tWl0u">Your purchases</a>
+  <a href="../changelog.html">Changelog</a>
+  <a href="../terms.html">Terms &amp; privacy</a>
+</footer>
+<div class="buybar" hidden>
+  <span><b>VPNonly</b> · $19 · Apple Silicon</span>
+  <a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-bar-splittunnel-vs-vpnonly-mac">Get it</a>
+</div>
+</body>
+</html>
