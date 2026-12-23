@@ -333,6 +333,16 @@ figure.trypop { margin: 26px 0 30px; display: grid; justify-items: center; gap: 
 .works a:hover { color: var(--ink); }
 .works svg { width: 22px; height: 22px; }
 @media (max-width: 420px) { .works a { font-size: 12px; } }
+.fit { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.fit[hidden] { display: none; }
+.fit label { font-size: 14.5px; color: var(--muted); }
+.fit select {
+  font: inherit; font-size: 14.5px; color: var(--ink); background: transparent;
+  padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; max-width: 100%;
+}
+.works .fit p { flex-basis: 100%; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.works .fit p:empty { display: none; }
+.works .fit p a { display: inline; font-size: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
 .shot { margin: 0; }
 .shot figcaption { margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }

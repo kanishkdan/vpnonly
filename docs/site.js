@@ -72,3 +72,48 @@
     (btn.closest(".cta") || btn).after(note);
   });
 })();
+
+// "Will it work with my VPN?", on the home page. Some people bought VPNonly
+// for a VPN that can't hand out a WireGuard config, or without having a VPN
+// at all, so the answer sits before the buy button, the no's included.
+(() => {
+  const box = document.querySelector(".fit");
+  if (!box) return;
+  const file = "Download a WireGuard config from your account and drop it in.";
+  const answers = {
+    nordvpn: ["Yes.", "Paste an access token once and pick a country."],
+    mullvad: ["Yes.", file],
+    protonvpn: ["Yes, the free plan too.", file],
+    surfshark: ["Yes.", file],
+    ivpn: ["Yes.", file],
+    airvpn: ["Yes.", file],
+    windscribe: ["Yes, on a paid plan.", "The free plan can't make the WireGuard config it needs."],
+    torguard: ["Yes.", file],
+    azirevpn: ["Yes.", file],
+    ovpn: ["Yes.", file],
+    server: ["Yes.", "Drop in the .conf file you'd give any WireGuard app.", "mullvad-proton"],
+    expressvpn: ["No.", "ExpressVPN doesn't give out WireGuard configs, so there's nothing to import. Its own Mac app can do this."],
+    clearvpn: ["No.", "ClearVPN doesn't give out a WireGuard config VPNonly can use.", ""],
+    nymvpn: ["No.", "NymVPN can't export a WireGuard config, so there's nothing to import.", ""],
+    other: ["If it gives you a WireGuard file, yes.", "Look for a .conf download in your account, often under manual setup. If there isn't one, VPNonly can't use it, so please don't buy it.", ""],
+    none: ["You'll need one first.", "VPNonly isn't a VPN. It decides which apps use the one you have. Proton's free plan works, if you want to try it without paying for a VPN.", "protonvpn"],
+  };
+  const pick = box.querySelector("select"), out = box.querySelector("p");
+  pick.addEventListener("change", () => {
+    out.textContent = "";
+    const a = answers[pick.value];
+    if (!a) return;
+    const yes = document.createElement("b");
+    yes.textContent = a[0];
+    out.append(yes, " " + a[1]);
+    const guide = a[2] ?? pick.value;
+    if (guide) {
+      const link = document.createElement("a");
+      link.href = `guides/${guide}-split-tunneling-mac.html`;
+      link.textContent = "See how";
+      out.append(" ", link);
+    }
+    window.goatcounter?.count?.({ path: "fit-" + pick.value, event: true });
+  });
+  box.hidden = false;
+})();

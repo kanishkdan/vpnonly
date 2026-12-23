@@ -178,7 +178,7 @@
       <a href="#how">or see how it works</a>
     </div>
     <p class="mac-note">It's a Mac app. Buy on your phone and the licence key and download link arrive by email, ready for your Mac.</p>
-    <p class="terms">$19 once for 2 Macs · 14-day refund · Apple Silicon</p>
+    <p class="terms">$19 once for 2 Macs · 14-day refund · Apple Silicon · bring your own VPN</p>
   </div>
 
   <figure class="shot">
@@ -259,6 +259,29 @@
       <li><a href="guides/ovpn-split-tunneling-mac.html"><svg aria-hidden="true"><use href="#ovpn"/></svg>OVPN</a></li>
       <li><a href="guides/mullvad-proton-split-tunneling-mac.html"><svg aria-hidden="true"><use href="#wireguard"/></svg>WireGuard</a></li>
     </ul>
+    <div class="fit" hidden>
+      <label for="fit">Not sure yours will work?</label>
+      <select id="fit">
+        <option value="">Pick your VPN</option>
+        <option value="nordvpn">NordVPN</option>
+        <option value="mullvad">Mullvad</option>
+        <option value="protonvpn">Proton VPN</option>
+        <option value="surfshark">Surfshark</option>
+        <option value="expressvpn">ExpressVPN</option>
+        <option value="ivpn">IVPN</option>
+        <option value="airvpn">AirVPN</option>
+        <option value="windscribe">Windscribe</option>
+        <option value="torguard">TorGuard</option>
+        <option value="azirevpn">AzireVPN</option>
+        <option value="ovpn">OVPN</option>
+        <option value="clearvpn">ClearVPN</option>
+        <option value="nymvpn">NymVPN</option>
+        <option value="server">My own WireGuard server</option>
+        <option value="other">Another VPN</option>
+        <option value="none">I don't have one</option>
+      </select>
+      <p id="fit-answer" role="status"></p>
+    </div>
   </div>
 </section>
 
