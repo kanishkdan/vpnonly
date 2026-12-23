@@ -76,6 +76,8 @@
   <li>Search for an app, flip its switch. It relaunches once, then it's on the VPN and nothing else is.</li>
 </ol>
 <p>AirVPN's configs include a <code>PresharedKey</code>, which the import handles without any extra step. Keys belong to a <strong>device</strong> in your AirVPN account (the <a href="https://airvpn.org/devices/">Devices</a> page). If you renew a device's key, its address changes too, so download fresh configs afterwards. An account allows five connections at once, and two devices can only use the same server if each has its own key.</p>
+<h2>Port forwarding, for torrents</h2>
+<p>Add a port in AirVPN's Client Area and leave its <strong>Local</strong> field empty. Then choose <strong>Port Forwarding…</strong> in VPNonly's <strong>&ctdot;</strong> menu, type the same number, and set it in your torrent app. The port stays yours, so you do this once. Don't open it on your router as well: <a href="https://airvpn.org/faq/port_forwarding/">AirVPN warns</a> that it can expose you.</p>
 <p>Documented from AirVPN's own macOS WireGuard guide, FAQ and staff posts (September 2026). Standard WireGuard configs; not separately tested on our hardware.</p>
 <p class="cta"><a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-airvpn-split-tunneling-mac">Buy for Mac — $19</a></p>
 <p class="note">The app’s <a href="https://github.com/kanishkdan/vpnonly/tree/main/app-engine">exact privileged engine source</a> is public and MIT licensed.</p>
