@@ -81,7 +81,7 @@
   if (!box) return;
   const file = "Download a WireGuard config from your account and drop it in.";
   const answers = {
-    nordvpn: ["Yes.", "Paste an access token once and pick a country."],
+    nordvpn: ["Yes.", "Paste an access token once and pick a country or city."],
     mullvad: ["Yes.", file],
     protonvpn: ["Yes, the free plan too.", file],
     surfshark: ["Yes.", file],
