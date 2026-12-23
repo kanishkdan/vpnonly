@@ -135,4 +135,29 @@
     <lastmod>2026-12-23</lastmod>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://vpnonly.app/guides/wireguard-app-split-tunneling-mac.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://vpnonly.app/guides/chrome-vpn-only-mac.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://vpnonly.app/guides/terminal-command-vpn-mac.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://vpnonly.app/guides/bank-blocks-vpn-mac.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://vpnonly.app/guides/vpnonly-intel-mac.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <priority>0.7</priority>
+  </url>
 </urlset>

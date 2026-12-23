@@ -31,6 +31,8 @@ GLYPHS = {
     "download": '<path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15.5v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
     "home": '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9.8 20v-5.2h4.4V20"/>',
     "table": '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9.5 9.5v10"/>',
+    "terminal": '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7.5 10l3 2.5-3 2.5M12.5 15.5h4"/>',
+    "chip": '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M9.5 3.5v3M14.5 3.5v3M9.5 17.5v3M14.5 17.5v3M3.5 9.5h3M3.5 14.5h3M17.5 9.5h3M17.5 14.5h3"/>',
     "globe": '<circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.8" ry="8.5"/><path d="M3.8 9h16.4M3.8 15h16.4"/>',
 }
 
@@ -90,6 +92,18 @@ GUIDES = {
         "qBittorrent or Transmission on the VPN with a kill switch, while the rest of the Mac stays on its normal connection.",
         "Your torrent app, with a kill switch",
         "qBittorrent or Transmission goes through the VPN and is blocked if the tunnel drops. The rest of your Mac keeps its full speed."),
+    "wireguard-app-split-tunneling-mac.html": ("logo:wireguard", "Can the WireGuard app split-tunnel by app on a Mac?",
+        "It routes by address, not by app. What AllowedIPs can do, and how to put one app on the same config.",
+        "Already using the WireGuard app?",
+        "It picks traffic by address, never by app. Import the same config into VPNonly and choose which apps use it."),
+    "chrome-vpn-only-mac.html": ("img:google-chrome", "Only Chrome through the VPN on a Mac",
+        "Every Chrome window and profile on the VPN, everything else on your normal connection. What goes through and what doesn't."),
+    "terminal-command-vpn-mac.html": ("glyph:terminal", "Run one Terminal command through a VPN on a Mac",
+        "curl, yt-dlp or a script in the tunnel with the free command-line tool, while SSH and git stay put."),
+    "bank-blocks-vpn-mac.html": ("glyph:home", "Your bank blocks the VPN? Keep it off, on your Mac",
+        "Stop toggling the VPN for your bank. Put only the app that needs it on the VPN."),
+    "vpnonly-intel-mac.html": ("glyph:chip", "Does VPNonly work on an Intel Mac?",
+        "The app needs Apple Silicon. The free command-line version runs on Intel."),
 }
 
 # Guides that never take the homepage's "newest" slot. A comparison sends
