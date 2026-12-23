@@ -73,7 +73,7 @@
 <tr><td>Your VPN app</td><td>Not needed; it connects to the provider itself</td><td>Runs alongside it</td><td>Runs alongside it</td></tr>
 <tr><td>Choices per app</td><td>On the VPN, or not</td><td>VPN, direct or blocked</td><td>VPN, direct or blocked</td></tr>
 <tr><td>Works with</td><td>NordVPN (access token) or any WireGuard config</td><td>Any VPN client, including work ones</td><td>Any VPN, including WireGuard, OpenVPN and providers&#39; apps</td></tr>
-<tr><td>macOS</td><td>13 or later, Apple Silicon</td><td>13.5 or later</td><td>13 or later</td></tr>
+<tr><td>macOS</td><td>13 or later</td><td>13.5 or later</td><td>13 or later</td></tr>
 <tr><td>Safari</td><td>Can&#39;t be routed</td><td>Not stated</td><td>Appears in its examples</td></tr>
 <tr><td>Source code</td><td>Root engine and free CLI published (MIT)</td><td>Not stated</td><td>Not stated</td></tr>
 </tbody>
@@ -94,10 +94,10 @@
 <p>Several providers now build split tunneling into their Mac apps, but most can only leave apps out of a full tunnel, and NordVPN&#39;s can&#39;t do either. If leaving apps out is what you want, use the one you already pay for. <a href="mac-vpn-split-tunneling.html">Which Mac VPNs have split tunneling</a> goes provider by provider.</p>
 
 <h2>What VPNonly can&#39;t do</h2>
-<p>Besides Safari: DNS lookups go through your normal resolver, not the tunnel, so your ISP can still see which sites you look up. An app relaunches once when it joins the VPN, because what VPNonly routes by is fixed when an app starts. And there&#39;s no Windows version.</p>
+<p>Besides Safari: DNS can't be split by app. Lookups go through your normal resolver, or all of the Mac's go through the VPN if you turn that on. An app relaunches once when it joins the VPN, because what VPNonly routes by is fixed when an app starts. And there&#39;s no Windows version.</p>
 
 <p class="note">Sources: <a href="https://www.splittunnel.app/">splittunnel.app</a> and <a href="https://www.getapplanes.com/">getapplanes.com</a>, checked 13 November 2026. Prices change; if something here is out of date, tell me and I&#39;ll fix it.</p>
-<p class="cta"><a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-split-tunneling-apps-mac">Buy for Apple Silicon — $19</a></p>
+<p class="cta"><a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-split-tunneling-apps-mac">Buy for Mac — $19</a></p>
 <p class="note">The app’s <a href="https://github.com/kanishkdan/vpnonly/tree/main/app-engine">exact privileged engine source</a> is public and MIT licensed.</p>
 <h2>More guides</h2>
 <p><a href="splittunnel-vs-vpnonly-mac.html">SplitTunnel vs VPNonly</a> · <a href="vpn-one-app-mac.html">How to use a VPN for only one app on Mac</a> · <a href="mac-vpn-split-tunneling.html">Which Mac VPNs have split tunneling</a> · <a href="nordvpn-split-tunneling-mac.html">NordVPN</a> · <a href="mullvad-split-tunneling-mac.html">Mullvad</a> · <a href="protonvpn-split-tunneling-mac.html">Proton VPN</a></p>
@@ -113,7 +113,7 @@
   <a href="../terms.html">Terms &amp; privacy</a>
 </footer>
 <div class="buybar" hidden>
-  <span><b>VPNonly</b> · $19 · Apple Silicon</span>
+  <span><b>VPNonly</b> · $19 once</span>
   <a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-bar-split-tunneling-apps-mac">Get it</a>
 </div>
 </body>

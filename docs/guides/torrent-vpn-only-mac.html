@@ -88,8 +88,8 @@
 <h2>Worth knowing</h2>
 <ul>
   <li><strong>IPv6.</strong> Apps on the VPN can't use IPv6 while they're switched on, so the torrent app talks to peers over IPv4 only. It also means nothing leaks out over IPv6.</li>
-  <li><strong>DNS.</strong> Connections are tunneled, but DNS lookups still go through your normal resolver. Your ISP can see which tracker names the app looks up, though not the traffic itself.</li>
-  <li><strong>Port forwarding.</strong> VPNonly doesn't set up port forwarding. Without a forwarded port, other peers can't start connections to you. Downloading works normally; seeding tends to be slower.</li>
+  <li><strong>DNS.</strong> Connections are tunneled, but DNS lookups go through your normal resolver, so your ISP can see which tracker names the app looks up. If you want lookups hidden from your internet provider too, turn on <strong>DNS Through the VPN</strong> in the &ctdot; menu. macOS looks names up for every app in one place, so that covers the whole Mac, not only the apps you switched on.</li>
+  <li><strong>Port forwarding.</strong> If your VPN offers it, choose <strong>Port Forwarding…</strong> in the &ctdot; menu, then set the same port in the torrent app. AirVPN gives you a port in your account, so you type it in. Proton VPN hands one out on its paid plan: make the config with NAT-PMP on and a P2P server, and VPNonly asks for the port and keeps it. NordVPN and Mullvad don't offer it. Without a port, downloading works normally and seeding tends to be slower.</li>
   <li><strong>Switching.</strong> Moving the app in or out of the VPN drops its open connections. It reconnects to peers on its own, so it's fine to do mid-download.</li>
   <li><strong>Your own network.</strong> Allow Local Network in the ⋯ menu is on unless you turn it off, so the torrent app can also reach devices on the network your Mac is on. It reaches your router only on ports 53, 80 and 443, for DNS and its settings page, which on most routers keeps UPnP and NAT-PMP port mapping out of reach. Local peer discovery stays blocked, so it doesn't announce itself to other machines on the Wi-Fi.</li>
 </ul>
@@ -97,7 +97,7 @@
 <h2>On the rules</h2>
 <p>A VPN changes the address other peers see. It doesn't change what's legal to download where you live. This page describes what the software does; what you use it for is your call.</p>
 
-<p class="cta"><a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-torrent-vpn-only-mac">Buy for Apple Silicon — $19</a></p>
+<p class="cta"><a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-torrent-vpn-only-mac">Buy for Mac — $19</a></p>
 <p class="note">The app’s <a href="https://github.com/kanishkdan/vpnonly/tree/main/app-engine">exact privileged engine source</a> is public and MIT licensed.</p>
 
 </div>
@@ -112,7 +112,7 @@
   <a href="../terms.html">Terms &amp; privacy</a>
 </footer>
 <div class="buybar" hidden>
-  <span><b>VPNonly</b> · $19 · Apple Silicon</span>
+  <span><b>VPNonly</b> · $19 once</span>
   <a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-bar-torrent-vpn-only-mac">Get it</a>
 </div>
 </body>
