@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your bank blocks the VPN? Keep it off, on your Mac</title>
+<meta name="description" content="Banks flag VPN addresses. Instead of switching the VPN off every time, leave your Mac on its normal connection and put only the app that needs the VPN on it.">
+<link rel="canonical" href="https://vpnonly.app/guides/bank-blocks-vpn-mac.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="VPNonly">
+<meta property="og:url" content="https://vpnonly.app/guides/bank-blocks-vpn-mac.html">
+<meta property="og:title" content="Your bank blocks the VPN? Keep it off, on your Mac">
+<meta property="og:description" content="Banks flag VPN addresses. Instead of switching the VPN off every time, leave your Mac on its normal connection and put only the app that needs the VPN on it.">
+<meta property="og:image" content="https://vpnonly.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kanishkrazdan">
+<meta name="twitter:title" content="Your bank blocks the VPN? Keep it off, on your Mac">
+<meta name="twitter:description" content="Banks flag VPN addresses. Instead of switching the VPN off every time, leave your Mac on its normal connection and put only the app that needs the VPN on it.">
+<meta name="twitter:image" content="https://vpnonly.app/og.png">
+<link rel="icon" type="image/png" href="../icon.png">
+<link rel="stylesheet" href="../site.css">
+<script>
+  // Count visits on the real site only, never on a local preview.
+  if (location.hostname === "vpnonly.app") {
+    const gc = document.createElement("script");
+    gc.async = true;
+    gc.src = "//gc.zgo.at/count.js";
+    gc.dataset.goatcounter = "https://vpnonly.goatcounter.com/count";
+    document.head.appendChild(gc);
+    const cf = document.createElement("script");
+    cf.defer = true;
+    cf.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    cf.dataset.cfBeacon = '{"token": "7c46f36f17e44f7693519b06b101987a"}';
+    document.head.appendChild(cf);
+  }
+</script>
+<script type="speculationrules">
+{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*.zip"}}]}, "eagerness": "moderate"}]}
+</script>
+<script src="../site.js" defer></script>
+</head>
+<body>
+<div class="shell">
+
+<header class="wrap nav">
+  <a class="brand" href="../">
+    <svg viewBox="0 0 26 30" aria-hidden="true"><path d="M13 1l11 4v9c0 7.5-4.8 13.6-11 15C6.8 27.6 2 21.5 2 14V5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M13 1l-11 4v9c0 7.5 4.8 13.6 11 15z" fill="currentColor"/></svg>
+    VPNonly
+  </a>
+  <nav aria-label="Site">
+    <a href="../how-it-works.html">How it works</a>
+    <a href="./" aria-current="page">Guides</a>
+    <a href="../faq.html">FAQ</a>
+    <a href="../install.html">Install</a>
+    <a href="https://github.com/kanishkdan/vpnonly">GitHub</a>
+  </nav>
+  <a class="nav-buy" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-nav-bank-blocks-vpn-mac">Buy · $19</a>
+</header>
+
+<div class="solo">
+<p class="crumb"><a href="./">Guides</a></p>
+<h1>Your bank blocks the VPN? Keep it off, on your Mac</h1>
+
+<p>Connect a normal VPN and your bank sees a sign-in from a data centre, often in another country. Depending on the bank, that means an extra check, a blocked sign-in or a frozen card. Turning the VPN off each time works until the day you forget.</p>
+
+<h2>Why banks react</h2>
+<p>VPN servers sit on shared data-centre addresses that thousands of people use, some of them for fraud. Banks score each sign-in on where it comes from and what kind of network it's on, and a VPN address scores badly on both, however honest you are.</p>
+
+<h2>Flip it around</h2>
+<p>Most people don't need their whole Mac on the VPN. They need one thing on it: a torrent client, a browser for another country's catalogue, WhatsApp calls from somewhere that blocks them. So leave the Mac on its normal connection and move only that app:</p>
+<ul>
+  <li>Your bank, in any browser or app you haven't switched on, sees your real address and your usual network, as it always has.</li>
+  <li>The app that needs the VPN uses it every time, without you remembering anything.</li>
+  <li>Nothing gets toggled, so nothing gets left in the wrong state.</li>
+</ul>
+
+<h2>Set it up</h2>
+<ol>
+  <li>Connect your VPN in VPNonly: an access token for NordVPN, or <b>Import WireGuard config…</b> from the ⋯ menu for Mullvad, Proton and others.</li>
+  <li>Flip the switch next to the app that needs the VPN, and leave the rest off.</li>
+  <li>Bank in a different browser. Safari works well for that: it can't be routed anyway, because WebKit opens its connections from system processes.</li>
+</ol>
+<p>To check, open an IP-check page in both browsers. The VPN one shows the server's address; the one you bank in shows yours.</p>
+
+<h2>Common setups</h2>
+<ul>
+  <li><a href="chrome-vpn-only-mac.html">Chrome on the VPN</a>, Safari for banking.</li>
+  <li><a href="torrent-vpn-only-mac.html">Only the torrent client</a> on the VPN, with a kill switch.</li>
+  <li><a href="whatsapp-calls-mac-uae.html">Only WhatsApp</a>, for calls from the UAE.</li>
+</ul>
+
+<p class="cta"><a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-bank-blocks-vpn-mac">Buy for Mac — $19</a></p>
+<p class="note">The app’s <a href="https://github.com/kanishkdan/vpnonly/tree/main/app-engine">exact privileged engine source</a> is public and MIT licensed.</p>
+
+</div>
+
+</div>
+<footer class="wrap foot">
+  <span class="me">Made by <a href="https://x.com/kanishkrazdan">Kanishk</a></span>
+  <a href="./">Guides</a>
+  <a href="../download.html">Download</a>
+  <a href="https://customer.dodopayments.com/login/bus_0NlVlYzwOq7gzrk1tWl0u">Your purchases</a>
+  <a href="../changelog.html">Changelog</a>
+  <a href="../terms.html">Terms &amp; privacy</a>
+</footer>
+<div class="buybar" hidden>
+  <span><b>VPNonly</b> · $19 once</span>
+  <a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-bar-bank-blocks-vpn-mac">Get it</a>
+</div>
+</body>
+</html>

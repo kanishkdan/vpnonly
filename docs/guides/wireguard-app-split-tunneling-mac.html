@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can the WireGuard app split-tunnel by app on a Mac?</title>
+<meta name="description" content="No: the official WireGuard app for macOS decides by IP address, not by app. What AllowedIPs can and can&#x27;t do, and how to put a single app on the same config.">
+<link rel="canonical" href="https://vpnonly.app/guides/wireguard-app-split-tunneling-mac.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="VPNonly">
+<meta property="og:url" content="https://vpnonly.app/guides/wireguard-app-split-tunneling-mac.html">
+<meta property="og:title" content="Can the WireGuard app split-tunnel by app on a Mac?">
+<meta property="og:description" content="No: the official WireGuard app for macOS decides by IP address, not by app. What AllowedIPs can and can&#x27;t do, and how to put a single app on the same config.">
+<meta property="og:image" content="https://vpnonly.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kanishkrazdan">
+<meta name="twitter:title" content="Can the WireGuard app split-tunnel by app on a Mac?">
+<meta name="twitter:description" content="No: the official WireGuard app for macOS decides by IP address, not by app. What AllowedIPs can and can&#x27;t do, and how to put a single app on the same config.">
+<meta name="twitter:image" content="https://vpnonly.app/og.png">
+<link rel="icon" type="image/png" href="../icon.png">
+<link rel="stylesheet" href="../site.css">
+<script>
+  // Count visits on the real site only, never on a local preview.
+  if (location.hostname === "vpnonly.app") {
+    const gc = document.createElement("script");
+    gc.async = true;
+    gc.src = "//gc.zgo.at/count.js";
+    gc.dataset.goatcounter = "https://vpnonly.goatcounter.com/count";
+    document.head.appendChild(gc);
+    const cf = document.createElement("script");
+    cf.defer = true;
+    cf.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    cf.dataset.cfBeacon = '{"token": "7c46f36f17e44f7693519b06b101987a"}';
+    document.head.appendChild(cf);
+  }
+</script>
+<script type="speculationrules">
+{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*.zip"}}]}, "eagerness": "moderate"}]}
+</script>
+<script src="../site.js" defer></script>
+</head>
+<body>
+<div class="shell">
+
+<header class="wrap nav">
+  <a class="brand" href="../">
+    <svg viewBox="0 0 26 30" aria-hidden="true"><path d="M13 1l11 4v9c0 7.5-4.8 13.6-11 15C6.8 27.6 2 21.5 2 14V5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M13 1l-11 4v9c0 7.5 4.8 13.6 11 15z" fill="currentColor"/></svg>
+    VPNonly
+  </a>
+  <nav aria-label="Site">
+    <a href="../how-it-works.html">How it works</a>
+    <a href="./" aria-current="page">Guides</a>
+    <a href="../faq.html">FAQ</a>
+    <a href="../install.html">Install</a>
+    <a href="https://github.com/kanishkdan/vpnonly">GitHub</a>
+  </nav>
+  <a class="nav-buy" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-nav-wireguard-app-split-tunneling-mac">Buy · $19</a>
+</header>
+
+<div class="solo">
+<p class="crumb"><a href="./">Guides</a></p>
+<h1>Can the WireGuard app split-tunnel by app on a Mac?</h1>
+
+<p>No. The official WireGuard app for macOS decides what enters the tunnel by destination address, not by which app sent it. There is no list of apps anywhere in it.</p>
+
+<h2>What it can do</h2>
+<p>Each tunnel's <code>AllowedIPs</code> line is the whole routing policy:</p>
+<ul>
+  <li><code>AllowedIPs = 0.0.0.0/0, ::/0</code> sends everything through the tunnel, from every app.</li>
+  <li>A narrower list, such as one server's address, sends only traffic to those addresses through the tunnel, again from every app.</li>
+  <li>The <b>Exclude private IPs</b> checkbox rewrites that list so your local network (printer, NAS, router) stays reachable.</li>
+  <li><b>On-demand</b> rules switch the whole tunnel on or off by Wi-Fi network or Ethernet. That changes <em>when</em>, not <em>which app</em>.</li>
+</ul>
+
+<h2>Why addresses aren't apps</h2>
+<p>"Chrome on the VPN, Zoom off" can't be written as a list of addresses. The sites you want tunneled share CDNs and IP ranges with sites you don't, and those addresses change. Route by address and you end up chasing ranges forever, or catching your bank in the tunnel by accident.</p>
+<p>macOS does have per-app VPN, but only on Macs managed through an organisation's device management, and only for VPN apps built for it. On a personal Mac, the WireGuard app can't use it.</p>
+
+<h2>Put one app on the same config</h2>
+<p>The <code>.conf</code> you already use in the WireGuard app works in VPNonly as it is:</p>
+<ol>
+  <li>Turn the tunnel off in the WireGuard app. A tunnel inside another tunnel usually breaks.</li>
+  <li>In VPNonly, open the ⋯ menu, choose <b>Import WireGuard config…</b> and pick the same file.</li>
+  <li>Flip the switch next to the app you want on it. Everything else keeps your normal connection, and your default route is never touched.</li>
+</ol>
+<p>If you live in the terminal, the free <a href="terminal-command-vpn-mac.html">command-line version</a> does the same with <code>vpnonly import</code>, and can put a single command in the tunnel.</p>
+
+<p class="cta"><a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-wireguard-app-split-tunneling-mac">Buy for Mac — $19</a></p>
+<p class="note">The app’s <a href="https://github.com/kanishkdan/vpnonly/tree/main/app-engine">exact privileged engine source</a> is public and MIT licensed.</p>
+
+</div>
+
+</div>
+<footer class="wrap foot">
+  <span class="me">Made by <a href="https://x.com/kanishkrazdan">Kanishk</a></span>
+  <a href="./">Guides</a>
+  <a href="../download.html">Download</a>
+  <a href="https://customer.dodopayments.com/login/bus_0NlVlYzwOq7gzrk1tWl0u">Your purchases</a>
+  <a href="../changelog.html">Changelog</a>
+  <a href="../terms.html">Terms &amp; privacy</a>
+</footer>
+<div class="buybar" hidden>
+  <span><b>VPNonly</b> · $19 once</span>
+  <a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-bar-wireguard-app-split-tunneling-mac">Get it</a>
+</div>
+</body>
+</html>

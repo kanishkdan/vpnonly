@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does VPNonly work on an Intel Mac?</title>
+<meta name="description" content="Yes. VPNonly 2.0 and later runs on Intel and Apple Silicon Macs from the same download. It needs macOS 13 or newer.">
+<link rel="canonical" href="https://vpnonly.app/guides/vpnonly-intel-mac.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="VPNonly">
+<meta property="og:url" content="https://vpnonly.app/guides/vpnonly-intel-mac.html">
+<meta property="og:title" content="Does VPNonly work on an Intel Mac?">
+<meta property="og:description" content="Yes. VPNonly 2.0 and later runs on Intel and Apple Silicon Macs from the same download. It needs macOS 13 or newer.">
+<meta property="og:image" content="https://vpnonly.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kanishkrazdan">
+<meta name="twitter:title" content="Does VPNonly work on an Intel Mac?">
+<meta name="twitter:description" content="Yes. VPNonly 2.0 and later runs on Intel and Apple Silicon Macs from the same download. It needs macOS 13 or newer.">
+<meta name="twitter:image" content="https://vpnonly.app/og.png">
+<link rel="icon" type="image/png" href="../icon.png">
+<link rel="stylesheet" href="../site.css">
+<script>
+  // Count visits on the real site only, never on a local preview.
+  if (location.hostname === "vpnonly.app") {
+    const gc = document.createElement("script");
+    gc.async = true;
+    gc.src = "//gc.zgo.at/count.js";
+    gc.dataset.goatcounter = "https://vpnonly.goatcounter.com/count";
+    document.head.appendChild(gc);
+    const cf = document.createElement("script");
+    cf.defer = true;
+    cf.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    cf.dataset.cfBeacon = '{"token": "7c46f36f17e44f7693519b06b101987a"}';
+    document.head.appendChild(cf);
+  }
+</script>
+<script type="speculationrules">
+{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*.zip"}}]}, "eagerness": "moderate"}]}
+</script>
+<script src="../site.js" defer></script>
+</head>
+<body>
+<div class="shell">
+
+<header class="wrap nav">
+  <a class="brand" href="../">
+    <svg viewBox="0 0 26 30" aria-hidden="true"><path d="M13 1l11 4v9c0 7.5-4.8 13.6-11 15C6.8 27.6 2 21.5 2 14V5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M13 1l-11 4v9c0 7.5 4.8 13.6 11 15z" fill="currentColor"/></svg>
+    VPNonly
+  </a>
+  <nav aria-label="Site">
+    <a href="../how-it-works.html">How it works</a>
+    <a href="./" aria-current="page">Guides</a>
+    <a href="../faq.html">FAQ</a>
+    <a href="../install.html">Install</a>
+    <a href="https://github.com/kanishkdan/vpnonly">GitHub</a>
+  </nav>
+  <a class="nav-buy" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-nav-vpnonly-intel-mac">Buy · $19</a>
+</header>
+
+<div class="solo">
+<p class="crumb"><a href="./">Guides</a></p>
+<h1>Does VPNonly work on an Intel Mac?</h1>
+
+<p>Yes, since version 2.0. The same download runs on Intel and Apple Silicon Macs. Before 2.0 the app needed an M1 or later.</p>
+
+<h2>What your Mac needs</h2>
+<ul>
+  <li><b>macOS 13 or newer.</b> Open the Apple menu and choose <b>About This Mac</b> to see yours. Most Intel Macs from 2017 on can run it.</li>
+  <li><b>A VPN that gives you a WireGuard config,</b> or NordVPN, which connects with an access token.</li>
+</ul>
+<p>There's nothing to choose when you download it. VPNonly works the same on both kinds of Mac: pick your apps, and only those use the VPN.</p>
+
+<h2>Rather use Terminal?</h2>
+<p>The free command-line version runs on Intel too. Homebrew builds it on your own Mac:</p>
+<pre><code>brew tap kanishkdan/vpnonly && brew trust kanishkdan/vpnonly && brew install vpnonly</code></pre>
+<p>Then import your provider's WireGuard config and run it:</p>
+<pre><code>vpnonly import ~/Downloads/your-provider.conf
+vpnonly</code></pre>
+<p>It has no menu bar and no country picker, it asks for your password each time, and it doesn't reconnect by itself if the server drops. It's free, MIT licensed and <a href="https://github.com/kanishkdan/vpnonly">on GitHub</a>.</p>
+
+<h2>What doesn't work on either</h2>
+<p>Safari can't be routed, because WebKit opens its connections from system processes. Chrome, Firefox, Arc and Brave work.</p>
+
+<h2>Tried it before 2.0?</h2>
+<p>Older versions wouldn't open on an Intel Mac. This one does. If you get stuck, <a href="../faq.html">the FAQ</a> has my email address.</p>
+
+<p class="cta"><a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-vpnonly-intel-mac">Buy for Mac — $19</a></p>
+<p class="note">The app’s <a href="https://github.com/kanishkdan/vpnonly/tree/main/app-engine">exact privileged engine source</a> is public and MIT licensed.</p>
+
+</div>
+
+</div>
+<footer class="wrap foot">
+  <span class="me">Made by <a href="https://x.com/kanishkrazdan">Kanishk</a></span>
+  <a href="./">Guides</a>
+  <a href="../download.html">Download</a>
+  <a href="https://customer.dodopayments.com/login/bus_0NlVlYzwOq7gzrk1tWl0u">Your purchases</a>
+  <a href="../changelog.html">Changelog</a>
+  <a href="../terms.html">Terms &amp; privacy</a>
+</footer>
+<div class="buybar" hidden>
+  <span><b>VPNonly</b> · $19 once</span>
+  <a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-bar-vpnonly-intel-mac">Get it</a>
+</div>
+</body>
+</html>

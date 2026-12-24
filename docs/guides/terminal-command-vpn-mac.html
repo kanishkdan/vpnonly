@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run one Terminal command through a VPN on a Mac</title>
+<meta name="description" content="curl, yt-dlp or a Python script: send just that command through a WireGuard VPN with the free VPNonly command-line tool, while the rest of your Mac stays on its normal connection.">
+<link rel="canonical" href="https://vpnonly.app/guides/terminal-command-vpn-mac.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="VPNonly">
+<meta property="og:url" content="https://vpnonly.app/guides/terminal-command-vpn-mac.html">
+<meta property="og:title" content="Run one Terminal command through a VPN on a Mac">
+<meta property="og:description" content="curl, yt-dlp or a Python script: send just that command through a WireGuard VPN with the free VPNonly command-line tool, while the rest of your Mac stays on its normal connection.">
+<meta property="og:image" content="https://vpnonly.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kanishkrazdan">
+<meta name="twitter:title" content="Run one Terminal command through a VPN on a Mac">
+<meta name="twitter:description" content="curl, yt-dlp or a Python script: send just that command through a WireGuard VPN with the free VPNonly command-line tool, while the rest of your Mac stays on its normal connection.">
+<meta name="twitter:image" content="https://vpnonly.app/og.png">
+<link rel="icon" type="image/png" href="../icon.png">
+<link rel="stylesheet" href="../site.css">
+<script>
+  // Count visits on the real site only, never on a local preview.
+  if (location.hostname === "vpnonly.app") {
+    const gc = document.createElement("script");
+    gc.async = true;
+    gc.src = "//gc.zgo.at/count.js";
+    gc.dataset.goatcounter = "https://vpnonly.goatcounter.com/count";
+    document.head.appendChild(gc);
+    const cf = document.createElement("script");
+    cf.defer = true;
+    cf.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    cf.dataset.cfBeacon = '{"token": "7c46f36f17e44f7693519b06b101987a"}';
+    document.head.appendChild(cf);
+  }
+</script>
+<script type="speculationrules">
+{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*.zip"}}]}, "eagerness": "moderate"}]}
+</script>
+<script src="../site.js" defer></script>
+</head>
+<body>
+<div class="shell">
+
+<header class="wrap nav">
+  <a class="brand" href="../">
+    <svg viewBox="0 0 26 30" aria-hidden="true"><path d="M13 1l11 4v9c0 7.5-4.8 13.6-11 15C6.8 27.6 2 21.5 2 14V5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M13 1l-11 4v9c0 7.5 4.8 13.6 11 15z" fill="currentColor"/></svg>
+    VPNonly
+  </a>
+  <nav aria-label="Site">
+    <a href="../how-it-works.html">How it works</a>
+    <a href="./" aria-current="page">Guides</a>
+    <a href="../faq.html">FAQ</a>
+    <a href="../install.html">Install</a>
+    <a href="https://github.com/kanishkdan/vpnonly">GitHub</a>
+  </nav>
+  <a class="nav-buy" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-nav-terminal-command-vpn-mac">Buy · $19</a>
+</header>
+
+<div class="solo">
+<p class="crumb"><a href="./">Guides</a></p>
+<h1>Run one Terminal command through a VPN on a Mac</h1>
+
+<p>Sometimes one command needs another IP: a scraper, a download, an API you're testing from another country. Your SSH sessions, git pushes and calls shouldn't move with it. The free, open-source VPNonly command-line tool runs a single command inside a WireGuard tunnel and leaves everything else alone.</p>
+
+<h2>Install it</h2>
+<pre><code>brew tap kanishkdan/vpnonly && brew trust kanishkdan/vpnonly && brew install vpnonly</code></pre>
+<p>Homebrew builds the small launcher and a patched <code>wireguard-go</code> on your Mac, so it works on Apple Silicon and Intel. The first install takes a minute because it installs Go to do that.</p>
+
+<h2>Connect once</h2>
+<p>Download a WireGuard <code>.conf</code> from your provider (Mullvad, Proton, IVPN, AirVPN, your own server) and import it:</p>
+<pre><code>vpnonly import ~/Downloads/your-provider.conf</code></pre>
+<p>NordVPN has no file to download; run <code>$(brew --prefix)/opt/vpnonly/libexec/fetch-creds.sh</code> and paste an access token instead. Then bring the tunnel up:</p>
+<pre><code>sudo "$(brew --prefix)/opt/vpnonly/libexec/up.sh"</code></pre>
+<p>That creates the tunnel but routes nothing yet.</p>
+
+<h2>Run the command</h2>
+<pre><code>R="$(brew --prefix)/opt/vpnonly/libexec/run.sh"
+sudo "$R" /usr/bin/curl https://api.ipify.org     # the VPN server's address
+curl https://api.ipify.org                        # your normal one</code></pre>
+<p>Two different addresses is the proof. A few details:</p>
+<ul>
+  <li><b>Give a full path.</b> A bare name is looked up as an app. For anything on your PATH, use <code>"$(command -v yt-dlp)"</code>. Arguments follow as usual.</li>
+  <li><b>It runs as you, not as root.</b> <code>sudo</code> is only for joining the tunnel; the launcher switches back to your user before the command starts, so the files it writes are yours.</li>
+  <li><b>Children come along.</b> A script and everything it starts stay in the tunnel.</li>
+  <li><b>It fails closed.</b> If the tunnel is down, <code>run.sh</code> refuses to start the command rather than run it on your normal connection.</li>
+</ul>
+
+<h2>Limits</h2>
+<ul>
+  <li>DNS lookups go out over your normal connection, even though the traffic is tunneled.</li>
+  <li>IPv6 is blocked for tunneled commands rather than carried, so nothing leaks, but they get IPv4 only.</li>
+  <li>There's no automatic reconnect. If the server drops, run <code>down.sh</code> then <code>up.sh</code>.</li>
+  <li>Don't keep your provider's own app connected at the same time; a tunnel inside a tunnel usually breaks.</li>
+</ul>
+<p>When you're done: <code>sudo "$(brew --prefix)/opt/vpnonly/libexec/down.sh"</code>. Plain <code>vpnonly</code> opens an interactive list if you'd rather pick apps than commands. Everything is <a href="https://github.com/kanishkdan/vpnonly">on GitHub</a>, MIT licensed.</p>
+<p>Want the same thing for apps, from the menu bar, without a password each time? That's the VPNonly app.</p>
+
+<p class="cta"><a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-terminal-command-vpn-mac">Buy for Mac — $19</a></p>
+<p class="note">The app’s <a href="https://github.com/kanishkdan/vpnonly/tree/main/app-engine">exact privileged engine source</a> is public and MIT licensed.</p>
+
+</div>
+
+</div>
+<footer class="wrap foot">
+  <span class="me">Made by <a href="https://x.com/kanishkrazdan">Kanishk</a></span>
+  <a href="./">Guides</a>
+  <a href="../download.html">Download</a>
+  <a href="https://customer.dodopayments.com/login/bus_0NlVlYzwOq7gzrk1tWl0u">Your purchases</a>
+  <a href="../changelog.html">Changelog</a>
+  <a href="../terms.html">Terms &amp; privacy</a>
+</footer>
+<div class="buybar" hidden>
+  <span><b>VPNonly</b> · $19 once</span>
+  <a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-bar-terminal-command-vpn-mac">Get it</a>
+</div>
+</body>
+</html>

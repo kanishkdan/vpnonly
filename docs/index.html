@@ -291,6 +291,10 @@
     <p class="intro">Most people switch on one or two apps. These guides cover the common setups, and there are more on the guides page.</p>
     <div class="cases">
 <!--HOME-GUIDES-->
+      <a class="case" href="guides/wireguard-app-split-tunneling-mac.html">
+        <span class="ic"><svg aria-hidden="true"><use href="#wireguard"/></svg></span>
+        <span><b>Already using the WireGuard app? <i class="tag">New</i></b><span>It picks traffic by address, never by app. Import the same config into VPNonly and choose which apps use it.</span><em>Can the WireGuard app split-tunnel by app on a Mac?</em></span>
+      </a>
       <a class="case" href="guides/torrent-vpn-only-mac.html">
         <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15.5v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
         <span><b>Your torrent app, with a kill switch</b><span>qBittorrent or Transmission goes through the VPN and is blocked if the tunnel drops. The rest of your Mac keeps its full speed.</span><em>Torrents through the VPN on a Mac, and nothing else</em></span>
@@ -310,10 +314,6 @@
       <a class="case" href="guides/mullvad-proton-split-tunneling-mac.html">
         <span class="ic"><svg aria-hidden="true"><use href="#wireguard"/></svg></span>
         <span><b>Mullvad, Proton or your own server</b><span>Drop in a WireGuard config from your provider and pick the apps that use it. Your VPN's own app can stay closed.</span><em>Split tunneling with Mullvad, Proton, IVPN or your own server</em></span>
-      </a>
-      <a class="case" href="guides/whole-mac-on-vpn.html">
-        <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9.8 20v-5.2h4.4V20"/></svg></span>
-        <span><b>Your bank and calls stay home</b><span>A normal VPN sends everything abroad, so banks ask questions and calls lag. Leave those alone and move only the app that needs it.</span><em>Why does my whole Mac go through the VPN?</em></span>
       </a>
 <!--/HOME-GUIDES-->
     </div>

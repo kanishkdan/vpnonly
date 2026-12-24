@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Only Chrome through the VPN on a Mac</title>
+<meta name="description" content="Put Google Chrome on your VPN and leave calls, banking and the rest of your Mac on your normal connection. What goes through, what doesn&#x27;t, and how to check.">
+<link rel="canonical" href="https://vpnonly.app/guides/chrome-vpn-only-mac.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="VPNonly">
+<meta property="og:url" content="https://vpnonly.app/guides/chrome-vpn-only-mac.html">
+<meta property="og:title" content="Only Chrome through the VPN on a Mac">
+<meta property="og:description" content="Put Google Chrome on your VPN and leave calls, banking and the rest of your Mac on your normal connection. What goes through, what doesn&#x27;t, and how to check.">
+<meta property="og:image" content="https://vpnonly.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kanishkrazdan">
+<meta name="twitter:title" content="Only Chrome through the VPN on a Mac">
+<meta name="twitter:description" content="Put Google Chrome on your VPN and leave calls, banking and the rest of your Mac on your normal connection. What goes through, what doesn&#x27;t, and how to check.">
+<meta name="twitter:image" content="https://vpnonly.app/og.png">
+<link rel="icon" type="image/png" href="../icon.png">
+<link rel="stylesheet" href="../site.css">
+<script>
+  // Count visits on the real site only, never on a local preview.
+  if (location.hostname === "vpnonly.app") {
+    const gc = document.createElement("script");
+    gc.async = true;
+    gc.src = "//gc.zgo.at/count.js";
+    gc.dataset.goatcounter = "https://vpnonly.goatcounter.com/count";
+    document.head.appendChild(gc);
+    const cf = document.createElement("script");
+    cf.defer = true;
+    cf.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    cf.dataset.cfBeacon = '{"token": "7c46f36f17e44f7693519b06b101987a"}';
+    document.head.appendChild(cf);
+  }
+</script>
+<script type="speculationrules">
+{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*.zip"}}]}, "eagerness": "moderate"}]}
+</script>
+<script src="../site.js" defer></script>
+</head>
+<body>
+<div class="shell">
+
+<header class="wrap nav">
+  <a class="brand" href="../">
+    <svg viewBox="0 0 26 30" aria-hidden="true"><path d="M13 1l11 4v9c0 7.5-4.8 13.6-11 15C6.8 27.6 2 21.5 2 14V5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M13 1l-11 4v9c0 7.5 4.8 13.6 11 15z" fill="currentColor"/></svg>
+    VPNonly
+  </a>
+  <nav aria-label="Site">
+    <a href="../how-it-works.html">How it works</a>
+    <a href="./" aria-current="page">Guides</a>
+    <a href="../faq.html">FAQ</a>
+    <a href="../install.html">Install</a>
+    <a href="https://github.com/kanishkdan/vpnonly">GitHub</a>
+  </nav>
+  <a class="nav-buy" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-nav-chrome-vpn-only-mac">Buy · $19</a>
+</header>
+
+<div class="solo">
+<p class="crumb"><a href="./">Guides</a></p>
+<h1>Only Chrome through the VPN on a Mac</h1>
+
+<p>Chrome has no VPN setting of its own. You can connect a VPN for the whole Mac, install a VPN extension, or move just Chrome into a tunnel. Only the last one leaves everything else alone and still covers everything Chrome sends.</p>
+
+<h2>Extensions aren't tunnels</h2>
+<p>Most VPN extensions set Chrome's proxy. That carries the pages you load, but it isn't a network tunnel, and anything that doesn't use the proxy goes out directly. WebRTC is the usual gap, which is why those extensions ship a separate "WebRTC leak" switch. A tunnel doesn't need one: every connection Chrome opens goes through it, whatever protocol it uses.</p>
+
+<h2>Set it up</h2>
+<ol>
+  <li>Connect a VPN in VPNonly. For NordVPN, paste an access token. For Mullvad, Proton, IVPN, AirVPN or your own server, open the ⋯ menu and choose <b>Import WireGuard config…</b> (<a href="mullvad-proton-split-tunneling-mac.html">where to get one</a>).</li>
+  <li>Flip the switch next to <b>Google Chrome</b>. If Chrome is open, it restarts once to join, so finish anything you're typing first.</li>
+  <li>Check it: open an IP-check page in Chrome and in another browser. Chrome shows the VPN server's address; the other shows yours.</li>
+</ol>
+
+<h2>What goes through</h2>
+<ul>
+  <li><b>All of Chrome.</b> Every window, tab and profile belongs to the same app, so they all use the VPN. If you want one profile on the VPN and one off, use a second browser for the off one.</li>
+  <li><b>Chrome's helper processes.</b> Chrome loads pages in separate renderer and network processes that it starts itself. They join with it: on our test Mac, all 14 of Chrome's processes were on the VPN.</li>
+  <li><b>Downloads,</b> since Chrome makes them.</li>
+</ul>
+
+<h2>What doesn't</h2>
+<ul>
+  <li><b>DNS lookups</b> go out over your normal connection at first, so your ISP can see which sites Chrome looks up, though the traffic itself is tunneled. To hide them too, turn on <strong>DNS Through the VPN</strong> in the &ctdot; menu. It covers the whole Mac, because macOS looks names up for every app in one place.</li>
+  <li><b>Other apps,</b> on purpose. Safari, Zoom, your banking app and system updates keep your normal connection and speed.</li>
+  <li><b>Safari</b> couldn't join even if you wanted it to: WebKit opens its connections from system processes. Firefox, Arc and Brave work the same way Chrome does.</li>
+</ul>
+
+<p>A handy split: Chrome on the VPN for whatever needs another country, Safari for your bank. Each one keeps its own address, and you never toggle anything.</p>
+
+<p class="cta"><a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-chrome-vpn-only-mac">Buy for Mac — $19</a></p>
+<p class="note">The app’s <a href="https://github.com/kanishkdan/vpnonly/tree/main/app-engine">exact privileged engine source</a> is public and MIT licensed.</p>
+
+</div>
+
+</div>
+<footer class="wrap foot">
+  <span class="me">Made by <a href="https://x.com/kanishkrazdan">Kanishk</a></span>
+  <a href="./">Guides</a>
+  <a href="../download.html">Download</a>
+  <a href="https://customer.dodopayments.com/login/bus_0NlVlYzwOq7gzrk1tWl0u">Your purchases</a>
+  <a href="../changelog.html">Changelog</a>
+  <a href="../terms.html">Terms &amp; privacy</a>
+</footer>
+<div class="buybar" hidden>
+  <span><b>VPNonly</b> · $19 once</span>
+  <a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-bar-chrome-vpn-only-mac">Get it</a>
+</div>
+</body>
+</html>
