@@ -44,32 +44,33 @@ treehash() {
 }
 
 # Primary is the WireGuard project's own server; the fallback is the
-# project's official GitHub mirror, used when the primary is down or has
-# repackaged the snapshot. Whatever the source, the build proceeds only if
-# the extracted tree matches the pinned content hash.
+# project's official GitHub mirror, used when the primary is down, stalls or
+# sends anything but this exact source. Whatever the source, the build proceeds only
+# if the extracted tree matches the pinned content hash.
 fetch_source() {
-    local override="$1" primary="$2" mirror="$3"
-    if [ -n "$override" ]; then
-        /bin/cp "$override" "$ARCHIVE"
-    elif /usr/bin/curl -fsSL --retry 2 "$primary" -o "$ARCHIVE"; then
-        local actual
+    local override="$1" primary="$2" mirror="$3" from actual got
+    local sources=("$primary" "$mirror")
+    [ -z "$override" ] || sources=("$override")
+    for from in "${sources[@]}"; do
+        /bin/rm -rf "$SOURCE" "$ARCHIVE"
+        if [ -n "$override" ]; then
+            /bin/cp "$from" "$ARCHIVE"
+        elif ! /usr/bin/curl -fsSL --connect-timeout 10 --max-time 30 --retry 1 "$from" -o "$ARCHIVE"; then
+            echo "note: could not download $from" >&2
+            continue
+        fi
         actual=$(/usr/bin/shasum -a 256 "$ARCHIVE" | /usr/bin/awk '{print $1}')
         [ "$actual" = "$SHA256" ] ||
-            echo "note: upstream repackaged the snapshot; relying on the content hash" >&2
-    else
-        echo "note: primary source unreachable, using the GitHub mirror" >&2
-        /usr/bin/curl -fsSL --retry 2 "$mirror" -o "$ARCHIVE" || {
-            echo "could not fetch source from upstream or its mirror" >&2
-            exit 1
-        }
-    fi
-    /usr/bin/tar -xf "$ARCHIVE" -C "$BUILD_DIR"
-    local got
-    got=$(treehash "$SOURCE")
-    [ "$got" = "$TREE_SHA256" ] || {
-        echo "source content hash mismatch: $got" >&2
-        exit 1
-    }
+            echo "note: not the archive we pinned; relying on the content hash" >&2
+        got=unreadable
+        if /usr/bin/tar -xf "$ARCHIVE" -C "$BUILD_DIR" && [ -d "$SOURCE" ]; then
+            got=$(treehash "$SOURCE")
+        fi
+        [ "$got" = "$TREE_SHA256" ] && return
+        echo "note: source content hash mismatch from $from: $got" >&2
+    done
+    echo "could not fetch the pinned source from upstream or its mirror" >&2
+    exit 1
 }
 
 SOURCE="$BUILD_DIR/wireguard-go-$VERSION"
@@ -86,20 +87,27 @@ fetch_source "${WIREGUARD_GO_ARCHIVE:-}" \
 }
 /bin/mkdir -p "$BUILD_DIR/gocache" "$BUILD_DIR/gomodcache" "$DIR0/bin"
 
-env GOOS=darwin GOARCH=arm64 CGO_ENABLED=1 GOTOOLCHAIN=local \
-    GOCACHE="$BUILD_DIR/gocache" GOMODCACHE="$BUILD_DIR/gomodcache" \
-    MACOSX_DEPLOYMENT_TARGET=13.0 \
-    "$GO_BIN" -C "$SOURCE" build -buildvcs=false -trimpath \
-    -ldflags='-s -w -buildid=' -o "$BUILD_DIR/wireguard-go" .
+# Once for Apple Silicon and once for Intel, joined into one file.
+for arch in arm64 amd64; do
+    env GOOS=darwin GOARCH=$arch CGO_ENABLED=1 GOTOOLCHAIN=local \
+        GOCACHE="$BUILD_DIR/gocache" GOMODCACHE="$BUILD_DIR/gomodcache" \
+        MACOSX_DEPLOYMENT_TARGET=13.0 \
+        "$GO_BIN" -C "$SOURCE" build -buildvcs=false -trimpath \
+        -ldflags='-s -w -buildid=' -o "$BUILD_DIR/wireguard-go-$arch" .
+done
+/usr/bin/lipo -create "$BUILD_DIR/wireguard-go-arm64" "$BUILD_DIR/wireguard-go-amd64" \
+    -output "$BUILD_DIR/wireguard-go"
 
-env GOOS=darwin GOARCH=arm64 CGO_ENABLED=1 GOTOOLCHAIN=local \
+# The tests run on whichever kind this Mac is.
+case "$(/usr/bin/uname -m)" in arm64) HOST_ARCH=arm64 ;; *) HOST_ARCH=amd64 ;; esac
+env GOOS=darwin GOARCH=$HOST_ARCH CGO_ENABLED=1 GOTOOLCHAIN=local \
     GOCACHE="$BUILD_DIR/gocache" GOMODCACHE="$BUILD_DIR/gomodcache" \
     "$GO_BIN" -C "$SOURCE" test . >/dev/null || {
     echo "wireguard-go NAT tests failed" >&2
     exit 1
 }
 
-env GOOS=darwin GOARCH=arm64 CGO_ENABLED=1 GOTOOLCHAIN=local \
+env GOOS=darwin GOARCH=$HOST_ARCH CGO_ENABLED=1 GOTOOLCHAIN=local \
     GOCACHE="$BUILD_DIR/gocache" GOMODCACHE="$BUILD_DIR/gomodcache" \
     "$GO_BIN" -C "$SOURCE" test -run TestBindDoesNotWakeFromSleep ./conn >/dev/null || {
     echo "wireguard-go no-wake test failed" >&2
@@ -112,4 +120,4 @@ env GOOS=darwin GOARCH=arm64 CGO_ENABLED=1 GOTOOLCHAIN=local \
         exit 1
     }
 /usr/bin/install -m 0755 "$BUILD_DIR/wireguard-go" "$DIR0/bin/wireguard-go"
-echo "Built wireguard-go $VERSION for macOS 13"
+echo "Built wireguard-go $VERSION for macOS 13, Apple Silicon and Intel"

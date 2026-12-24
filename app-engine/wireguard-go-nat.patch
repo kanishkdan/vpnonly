@@ -11,7 +11,7 @@
  
 --- /dev/null
 +++ b/source_nat.go
-@@ -0,0 +1,481 @@
+@@ -0,0 +1,546 @@
 +/* SPDX-License-Identifier: MIT
 + *
 + * VPNonly addition: rewrite the inner IPv4 source of packets entering the
@@ -32,6 +32,13 @@
 + * tunnel and every connection leaned on path MTU discovery through the VPN
 + * server. Where that failed or was slow, apps on the VPN stalled or crawled
 + * while the same provider's own app, whose routes do use the tunnel, didn't.
++ *
++ * With WG_DNS_SERVER set as well, name lookups entering the tunnel are sent
++ * to that server instead of the one they were addressed to, and its answers
++ * come back under the address that was asked. The Mac's own resolver asks
++ * whatever server the network handed out, usually the router, which nothing
++ * inside the tunnel can reach. Rewriting it here leaves the Mac's DNS
++ * settings alone, so there is nothing to put back when the tunnel goes.
 + *
 + * Enabled only when WG_NAT_SOURCE is set to the tunnel's IPv4 address.
 + * Unset, this file changes nothing. On any packet it cannot safely parse,
@@ -66,7 +73,16 @@
 +	var ip [4]byte
 +	copy(ip[:], v4)
 +	logger.Verbosef("Rewriting inner IPv4 source to %s and clamping TCP MSS to the tunnel", v4)
-+	return newNATDevice(tdev, ip)
++	d := newNATDevice(tdev, ip)
++	if env := os.Getenv("WG_DNS_SERVER"); env != "" {
++		if server := net.ParseIP(env).To4(); server != nil {
++			copy(d.dns[:], server)
++			logger.Verbosef("Sending name lookups to %s", server)
++		} else {
++			logger.Errorf("WG_DNS_SERVER %q is not an IPv4 address; lookups left alone", env)
++		}
++	}
++	return d
 +}
 +
 +// newNATDevice is the single place the tables are built, so production and
@@ -76,8 +92,9 @@
 +		Device:   tdev,
 +		natIP:    natIP,
 +		flows:    make(map[flowKey][4]byte),
++		asked:    make(map[flowKey][4]byte),
 +		seen:     make(map[flowKey]int64),
-+		frags:    make(map[fragKey][4]byte),
++		frags:    make(map[fragKey]undo),
 +		fragSeen: make(map[fragKey]int64),
 +	}
 +}
@@ -99,14 +116,22 @@
 +	id  uint16
 +}
 +
++// What to put back into a reply: the Mac's own address as its destination,
++// and for a redirected lookup the server that was asked as its source.
++type undo struct {
++	dst, src [4]byte
++}
++
 +type natDevice struct {
 +	tun.Device
 +	natIP [4]byte
++	dns   [4]byte // where lookups go; zero leaves them alone
 +
 +	mu       sync.Mutex
 +	flows    map[flowKey][4]byte // flow -> original source address
++	asked    map[flowKey][4]byte // redirected lookup -> the server it was addressed to
 +	seen     map[flowKey]int64   // flow -> unix seconds of last packet in either direction
-+	frags    map[fragKey][4]byte // in-flight fragmented reply -> original destination
++	frags    map[fragKey]undo    // in-flight fragmented reply -> what to put back
 +	fragSeen map[fragKey]int64
 +	inserts  int
 +}
@@ -163,6 +188,7 @@
 +	if proto == 6 && !frag {
 +		d.clampSYN(p, ihl)
 +	}
++	d.redirectLookup(p, ihl, proto, frag)
 +	var src [4]byte
 +	copy(src[:], p[12:16])
 +	if src == d.natIP {
@@ -212,6 +238,33 @@
 +	rewrite(p, ihl, proto, frag, 12, src, d.natIP)
 +}
 +
++// redirectLookup points a DNS packet at the tunnel's DNS server and remembers
++// who was asked, so the answer can come back from that address. Without the
++// second half the resolver would throw the answer away.
++func (d *natDevice) redirectLookup(p []byte, ihl int, proto byte, frag bool) {
++	if d.dns == [4]byte{} || frag || (proto != 6 && proto != 17) || len(p) < ihl+4 ||
++		binary.BigEndian.Uint16(p[ihl+2:ihl+4]) != 53 {
++		return
++	}
++	var server [4]byte
++	copy(server[:], p[16:20])
++	key := flowKey{proto: proto, localPort: binary.BigEndian.Uint16(p[ihl : ihl+2]),
++		remoteIP: d.dns, remotePort: 53}
++	d.mu.Lock()
++	if server == d.dns { // asked directly: its answer needs no other name on it
++		delete(d.asked, key)
++		d.mu.Unlock()
++		return
++	}
++	if _, exists := d.asked[key]; !exists && len(d.asked) >= flowLimit {
++		d.sweepLocked(true)
++	}
++	d.asked[key] = server
++	d.seen[key] = time.Now().Unix()
++	d.mu.Unlock()
++	rewrite(p, ihl, proto, false, 16, server, d.dns)
++}
++
 +func (d *natDevice) ingress(p []byte) {
 +	ihl, proto, frag, ok := header(p)
 +	if !ok {
@@ -233,10 +286,11 @@
 +		// A later fragment: no L4 header, so find the datagram by its first
 +		// fragment. One that arrives before its first stays as it is.
 +		d.mu.Lock()
-+		orig, exists := d.frags[fk]
++		back, exists := d.frags[fk]
 +		d.mu.Unlock()
 +		if exists {
-+			rewrite(p, ihl, proto, true, 16, dst, orig)
++			rewrite(p, ihl, proto, true, 16, dst, back.dst)
++			rewrite(p, ihl, proto, true, 12, src, back.src)
 +		}
 +		return
 +	}
@@ -267,23 +321,33 @@
 +	copy(key.remoteIP[:], p[12:16])
 +
 +	d.mu.Lock()
-+	orig, exists := d.flows[key]
-+	if exists {
-+		d.seen[key] = time.Now().Unix()
++	orig, translated := d.flows[key]
++	server, redirected := d.asked[key]
++	back := undo{dst: dst, src: src}
++	if translated {
++		back.dst = orig
 +	}
-+	if exists && p[6]&0x20 != 0 { // more fragments follow: remember for them
-+		if len(d.frags) >= fragLimit {
-+			d.sweepLocked(false)
++	if redirected {
++		back.src = server
++	}
++	if translated || redirected {
++		d.seen[key] = time.Now().Unix()
++		if p[6]&0x20 != 0 { // more fragments follow: remember for them
++			if len(d.frags) >= fragLimit {
++				d.sweepLocked(false)
++			}
++			d.frags[fk] = back
++			d.fragSeen[fk] = time.Now().Unix()
 +		}
-+		d.frags[fk] = orig
-+		d.fragSeen[fk] = time.Now().Unix()
 +	}
 +	d.mu.Unlock()
-+	if !exists {
-+		return // addressed to the tunnel itself, or a flow we never saw
++	// Neither: addressed to the tunnel itself, or a flow we never saw.
++	if translated {
++		rewrite(p, ihl, proto, false, 16, dst, back.dst)
 +	}
-+
-+	rewrite(p, ihl, proto, false, 16, dst, orig)
++	if redirected {
++		rewrite(p, ihl, proto, false, 12, src, back.src)
++	}
 +}
 +
 +// ICMP errors quote the outgoing packet, not the reply's transport ports.
@@ -484,6 +548,7 @@
 +		for k, t := range d.seen {
 +			if now-t > idle {
 +				delete(d.flows, k)
++				delete(d.asked, k)
 +				delete(d.seen, k)
 +			}
 +		}
@@ -495,7 +560,7 @@
 +}
 --- /dev/null
 +++ b/source_nat_test.go
-@@ -0,0 +1,659 @@
+@@ -0,0 +1,742 @@
 +package main
 +
 +import (
@@ -1153,6 +1218,89 @@
 +			t.Fatalf("options %v were modified", opts)
 +		}
 +		checkTCP(t, out, tunIP, remote)
++	}
++}
++
++var (
++	router = [4]byte{192, 168, 1, 1}
++	vpnDNS = [4]byte{10, 64, 0, 1}
++)
++
++func ingress1(t *testing.T, d *natDevice, p []byte) []byte {
++	buf := append(make([]byte, 16), p...)
++	if _, err := d.Write([][]byte{buf}, 16); err != nil {
++		t.Fatal(err)
++	}
++	return buf[16:]
++}
++
++// checkEnds fails unless p carries these addresses and correct checksums.
++func checkEnds(t *testing.T, what string, p []byte, src, dst [4]byte) {
++	t.Helper()
++	if !bytes.Equal(p[12:16], src[:]) || !bytes.Equal(p[16:20], dst[:]) {
++		t.Fatalf("%s: %v -> %v, want %v -> %v", what, p[12:16], p[16:20], src, dst)
++	}
++	if binary.BigEndian.Uint16(p[10:12]) != ipCk(p[:20]) {
++		t.Fatalf("%s: bad IP checksum", what)
++	}
++	off := map[byte]int{6: 16, 17: 6}[p[9]]
++	if binary.BigEndian.Uint16(p[20+off:22+off]) != l4Ck(p[9], p[12:16], p[16:20], p[20:]) {
++		t.Fatalf("%s: bad transport checksum", what)
++	}
++}
++
++func TestLookupsGoToTheTunnelsServer(t *testing.T) {
++	for _, proto := range []byte{6, 17} {
++		d := natted(&fake{})
++		d.dns = vpnDNS
++		checkEnds(t, "query", egress1(t, d, pkt(proto, lan, router, 50000, 53, 0)), tunIP, vpnDNS)
++		checkEnds(t, "answer", ingress1(t, d, pkt(proto, vpnDNS, tunIP, 53, 50000, 0)), router, lan)
++		// A second question from the same port to another server.
++		egress1(t, d, pkt(proto, lan, remote, 50000, 53, 0))
++		checkEnds(t, "second answer", ingress1(t, d, pkt(proto, vpnDNS, tunIP, 53, 50000, 0)), remote, lan)
++		// Asked directly, its answer comes back as its own.
++		checkEnds(t, "direct", egress1(t, d, pkt(proto, lan, vpnDNS, 50000, 53, 0)), tunIP, vpnDNS)
++		checkEnds(t, "direct answer", ingress1(t, d, pkt(proto, vpnDNS, tunIP, 53, 50000, 0)), vpnDNS, lan)
++		// Everything that isn't a lookup keeps its destination.
++		checkEnds(t, "web", egress1(t, d, pkt(proto, lan, remote, 50001, 443, 0)), tunIP, remote)
++		// From a socket already on the tunnel's address.
++		checkEnds(t, "bound query", egress1(t, d, pkt(proto, tunIP, router, 50002, 53, 0)), tunIP, vpnDNS)
++		checkEnds(t, "bound answer", ingress1(t, d, pkt(proto, vpnDNS, tunIP, 53, 50002, 0)), router, tunIP)
++	}
++}
++
++func TestLookupsAreLeftAloneByDefault(t *testing.T) {
++	d := natted(&fake{})
++	checkEnds(t, "query", egress1(t, d, pkt(17, lan, remote, 50000, 53, 0)), tunIP, remote)
++	checkEnds(t, "answer", ingress1(t, d, pkt(17, remote, tunIP, 53, 50000, 0)), remote, lan)
++	if len(d.asked) != 0 {
++		t.Fatal("remembered a lookup it never redirected")
++	}
++}
++
++func TestFragmentedAnswerKeepsOneSource(t *testing.T) {
++	d := natted(&fake{})
++	d.dns = vpnDNS
++	egress1(t, d, pkt(17, lan, router, 50000, 53, 0))
++	first := ingress1(t, d, pkt(17, vpnDNS, tunIP, 53, 50000, 0x2000))
++	rest := ingress1(t, d, pkt(17, vpnDNS, tunIP, 0, 0, 100))
++	for _, p := range [][]byte{first, rest} {
++		if !bytes.Equal(p[12:16], router[:]) || !bytes.Equal(p[16:20], lan[:]) || binary.BigEndian.Uint16(p[10:12]) != ipCk(p[:20]) {
++			t.Fatalf("fragment came back as %v -> %v", p[12:16], p[16:20])
++		}
++	}
++}
++
++func TestSweepForgetsLookups(t *testing.T) {
++	d := natted(&fake{})
++	d.dns = vpnDNS
++	egress1(t, d, pkt(17, lan, router, 50000, 53, 0))
++	for k := range d.seen {
++		d.seen[k] = 1
++	}
++	d.sweepLocked(false)
++	if len(d.asked)+len(d.flows)+len(d.seen) != 0 {
++		t.Fatal("idle lookup was kept")
 +	}
 +}
 --- /dev/null

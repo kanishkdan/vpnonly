@@ -7,13 +7,32 @@
     <language>en</language>
 
     <item>
+      <title>Version 2.0.0</title>
+      <pubDate>Thu, 24 Dec 2026 19:27:13 +0530</pubDate>
+      <sparkle:version>2.0.0</sparkle:version>
+      <sparkle:shortVersionString>2.0.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<ul>
+  <li><b>Choose a city, not just a country.</b> New York, London, Sydney and more, or leave it on Fastest.</li>
+  <li><b>Save your setups.</b> Keep a set of apps and a location under one name, like Work, and switch in one click.</li>
+  <li><b>DNS through the VPN.</b> An option in the ⋯ menu hides the sites you look up from your internet provider too.</li>
+  <li><b>Port forwarding.</b> For torrent apps on VPNs that offer it. Type in your port, or let VPNonly ask Proton VPN for one.</li>
+  <li><b>Intel Macs.</b> The same download now runs on both kinds of Mac.</li>
+  <li><b>YouTube, Google and other big sites load properly.</b> Switched-on browsers no longer stall on IPv6.</li>
+</ul>]]></description>
+      <enclosure url="https://vpnonly.app/VPNonly-2.0.0.zip"
+                 sparkle:edSignature="Ks67EoP6P8tTz9Gmp84F0Va3+2srQyMAQrDU9FZIcDCiYZfC43kZYS0z+0DnNChTGpHNxyR1fhaGQZ8cr3kvCw=="
+                 length="5981542"
+                 type="application/octet-stream" />
+    </item>
+    <item>
       <title>Version 1.9.32</title>
       <pubDate>Wed, 16 Dec 2026 09:02:31 +0530</pubDate>
       <sparkle:version>1.9.32</sparkle:version>
       <sparkle:shortVersionString>1.9.32</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
       <description><![CDATA[<p>Fixes VPNonly failing to connect after the last update, and importing more configs from the same provider now adds them instead of replacing them.</p>]]></description>
-      <enclosure url="https://vpnonly.app/VPNonly-1.9.32.zip"
+      <enclosure url="https://github.com/kanishkdan/vpnonly/releases/download/v1.9.32/VPNonly-1.9.32.zip"
                  sparkle:edSignature="7CTbRKfkCS2Uky4hVicvNTaYH38/ep1ewc/KYK8Nr4GjOMA2jZCsCP2zKyja+LqHf4mftPi3TP36Eh24Y5cpDg=="
                  length="3423495"
                  type="application/octet-stream" />

@@ -1,5 +1,5 @@
 {
-  "version": "1.9.32",
+  "version": "2.0.0",
   "url": "https://vpnonly.app/",
-  "notes": "Fixes VPNonly failing to connect after the last update, and importing more configs from the same provider now adds them instead of replacing them."
+  "notes": "- **Choose a city, not just a country.** New York, London, Sydney and more, or leave it on Fastest.\n- **Save your setups.** Keep a set of apps and a location under one name, like Work, and switch in one click.\n- **DNS through the VPN.** An option in the \u22ef menu hides the sites you look up from your internet provider too.\n- **Port forwarding.** For torrent apps on VPNs that offer it. Type in your port, or let VPNonly ask Proton VPN for one.\n- **Intel Macs.** The same download now runs on both kinds of Mac.\n- **YouTube, Google and other big sites load properly.** Switched-on browsers no longer stall on IPv6."
 }

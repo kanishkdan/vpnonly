@@ -22,6 +22,45 @@ The engine:
   settings can't be read;
 - tears down only a tunnel that its root-owned state proves VPNonly created.
 
+Engine 24 adds `host=` and `endpoint=` to the existing `STATUS` line. The host
+comes from the owned tunnel record; the endpoint is read from `wg show <owned
+interface> endpoints`, without exposing private keys. Down reports `none` for
+both. Missing, unsafe or ambiguous peer state reports unavailable. The app
+accepts the older six-field status while upgrading, without inventing server
+details.
+
+Explicit NordVPN pins use the existing `profile` mode with a saved numeric
+endpoint and peer public key. The app validates an exact standard hostname
+in NordVPN's public catalog when a user creates a pin. Profile-mode
+reconnects never call the recommendation API or advance to another candidate;
+an unanswered handshake fails on the sole configured peer. Automatic
+selection retains its existing recommendation and bounded retry behavior.
+
+`up.sh <user> nord` takes `auto` (NordVPN's pick for where the Mac is), a
+country code, or a country code and one of NordVPN's city numbers, such as
+`us/8971718`. The city goes into a URL, so anything but digits is refused.
+
+Engine 25 adds two things that are off unless the app asks for them:
+
+- `up.sh … lookups` prepares the tunnel to carry name lookups, and
+  `route.sh --lookups` sends them there. macOS makes every app's lookups in one
+  system process (`_mdnsresponder`), so this covers the whole Mac, not single
+  apps. Only that process's ports 53, 443 and 853 on `en*` interfaces are
+  redirected; its IPv6 ones are refused so it asks over IPv4. The packets reach
+  the DNS server the config names (or 1.1.1.1 through the tunnel), because the
+  patched `wireguard-go` changes their destination on the way in and changes it
+  back in the answers. No system DNS setting is touched. The rules exist only
+  while apps are routed through a live tunnel, and are left out when the Mac's
+  DNS server is a program on the Mac itself.
+- `route.sh --forward <port>` sends a routed app's answers from that one TCP
+  port back through the tunnel, so people can connect in to it. macOS drops
+  those answers unless the tunnel has a route of its own, so while a port is
+  forwarded it gets a default route scoped to its interface; only the routed
+  apps may use it. Without `--forward` there is no such route.
+
+`route.sh` reports both on its `ROUTES` line as `lookups=` and `forward=`. All
+of the engine's programs are built for Apple Silicon and Intel.
+
 The command-line version at the repository root (`vpnonly`, installed with
 Homebrew) is a separate, smaller implementation of the same idea, and it is
 supported. It is not this engine: it loads its own `com.apple/vpnonly-cli` PF

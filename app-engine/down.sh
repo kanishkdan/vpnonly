@@ -56,11 +56,11 @@ safe_root_socket() {
 
 remove_known_state() {
     safe_root_dir "$STATE" || return 1
-    /bin/rm -f "$STATE/interface" "$STATE/pid" "$STATE/client-ip" "$STATE/host" \
+    /bin/rm -f "$STATE/interface" "$STATE/pid" "$STATE/client-ip" "$STATE/host" "$STATE/dns" \
                "$STATE/.setup-pid" "$STATE/.setup-interface" \
                "$STATE"/.setup-pid.* "$STATE"/.setup-interface.* \
                "$STATE"/.interface-name.* "$STATE"/.interface.* \
-               "$STATE"/.pid.* "$STATE"/.client-ip.* "$STATE"/.host.*
+               "$STATE"/.pid.* "$STATE"/.client-ip.* "$STATE"/.host.* "$STATE"/.dns.*
     /bin/rmdir "$STATE"
 }
 

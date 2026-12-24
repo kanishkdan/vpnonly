@@ -1,5 +1,5 @@
 #!/bin/bash
-# usage: route.sh <user> [--blocks-only] [--local-network] [group ...]
+# usage: route.sh <user> [--blocks-only] [--local-network] [--lookups] [--forward <port>] [group ...]
 #
 # Replaces VPNonly's private PF anchor with the complete desired state. The
 # macOS main ruleset already evaluates com.apple/* anchors; keeping every
@@ -29,7 +29,7 @@ STATE_ROOT=/var/run/vpnonly
 die() { echo "ROUTE_ERROR: $*" >&2; exit 6; }
 
 [ "$(/usr/bin/id -u)" = 0 ] || die "must run as root"
-RUSER="${1:?usage: route.sh <user> [--blocks-only] [--local-network] [group ...]}"; shift || true
+RUSER="${1:?usage: route.sh <user> [--blocks-only] [--local-network] [--lookups] [--forward <port>] [group ...]}"; shift || true
 case "$RUSER" in
     ""|root|*[!A-Za-z0-9._-]*) die "invalid user" ;;
 esac
@@ -39,10 +39,20 @@ fi
 
 BLOCKS_ONLY=0
 LOCAL_NETWORK=0
+WANT_LOOKUPS=0
+FORWARD=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --blocks-only) BLOCKS_ONLY=1; shift ;;
         --local-network) LOCAL_NETWORK=1; shift ;;
+        --lookups) WANT_LOOKUPS=1; shift ;;
+        --forward)
+            FORWARD="${2:-}"
+            case "$FORWARD" in ""|0*|*[!0-9]*) die "invalid forwarded port" ;; esac
+            [ "${#FORWARD}" -le 5 ] && [ "$FORWARD" -ge 1024 ] && [ "$FORWARD" -le 65535 ] ||
+                die "invalid forwarded port"
+            shift 2
+            ;;
         --*) die "unknown option" ;;
         *) break ;;
     esac
@@ -351,6 +361,40 @@ if [ "$BLOCKS_ONLY" -eq 0 ] && [ "$OWNED_TUNNEL" -eq 1 ] && [ "$NVPNG" -gt 0 ]; 
     ROUTE_THROUGH=1
 fi
 
+# Name lookups. Apps don't make their own: the Mac's resolver asks for all of
+# them, as its own user, so no group rule ever sees one. With --lookups, and a
+# tunnel up.sh prepared for them, send the resolver's through it too, for every
+# app on the Mac; macOS doesn't say which app a lookup is for.
+#
+# Only on real network cards, so a company VPN's or Tailscale's own resolver
+# keeps working, and only when the server the Mac asks is an IPv4 one out on
+# the network. A resolver on this Mac (NextDNS, dnscrypt-proxy, AdGuard Home)
+# asks the outside as itself and can't be steered from here.
+LOOKUPS=0
+LOOKUP_IFS=()
+NLOOKUP_IFS=0
+if [ "$ROUTE_THROUGH" -eq 1 ] && [ "$WANT_LOOKUPS" -eq 1 ] &&
+   safe_root_file "$STATE/dns" && valid_ipv4 "$(/bin/cat "$STATE/dns")"; then
+    asked=$($SCUTIL --dns 2>/dev/null </dev/null | $AWK '
+        /^resolver #/ { n++ }
+        n == 1 && /nameserver\[[0-9]+\]/ { print $3 }
+        n > 1 { exit }') || asked=""
+    while read -r server; do
+        case "$server" in 127.*) LOOKUPS=0; break ;; esac
+        if valid_ipv4 "$server"; then LOOKUPS=1; fi
+    done <<< "$asked"
+    if [ "$LOOKUPS" -eq 1 ]; then
+        for ifname in $($IFCONFIG -l 2>/dev/null); do
+            case "$ifname" in en[0-9]|en[0-9][0-9]) ;; *) continue ;; esac
+            LOOKUP_IFS[$NLOOKUP_IFS]="$ifname"
+            NLOOKUP_IFS=$((NLOOKUP_IFS + 1))
+        done
+        [ "$NLOOKUP_IFS" -gt 0 ] || LOOKUPS=0
+    fi
+    [ "$LOOKUPS" -eq 1 ] ||
+        echo "ROUTE_WARNING: this Mac's name lookups can't be sent through the VPN" >&2
+fi
+
 # A wildcard hook must be present in the active main ruleset. Loading a named
 # anchor that nothing evaluates succeeds but enforces nothing, which would be
 # a dangerous false success. NAT is required only for a route-through load;
@@ -378,8 +422,30 @@ PFCONF=$(/usr/bin/mktemp /var/run/vpnonly-pf.XXXXXX) || die "cannot create PF ru
 # The bundled wireguard-go rewrites the inner source instead — see
 # wireguard-go-nat.patch. NordLynx tolerated the wrong source; Mullvad-class
 # servers enforcing cryptokey routing were silently dropping everything.
+
+if [ "$LOOKUPS" -eq 1 ]; then
+    # 53 is plain DNS; 443 and 853 are the encrypted kinds the resolver moves
+    # to by itself when a network offers them. IPv6 is refused rather than
+    # left to go around, and the resolver then asks its IPv4 server.
+    for ifname in "${LOOKUP_IFS[@]}"; do
+        printf 'pass out quick on %s route-to (%s %s) inet proto { tcp udp } from any to any port { 53 443 853 } user 65 keep state\n' \
+            "$ifname" "$IFACE" "$CLIENT_IP" >> "$PFCONF"
+        printf 'block return-icmp6 (port-unr) out quick on %s inet6 proto { tcp udp } from any to any port { 53 443 853 } user 65\n' \
+            "$ifname" >> "$PFCONF"
+    done
+fi
 if [ "$NVPNG" -gt 0 ]; then
     for group in "${ROUTE_GROUPS[@]}"; do
+        if [ "$ROUTE_THROUGH" -eq 1 ] && [ "$FORWARD" -gt 0 ]; then
+            # Someone connecting in through a port the VPN provider forwards.
+            # Their first packet needs no rule. The app's answer does: it isn't
+            # the start of a connection, so the rule below wouldn't take it and
+            # it would be refused. Without state, because PF never saw how the
+            # connection began. UDP answers take the rule below as they are.
+            # The answer also needs a way out: see answer_route.
+            printf 'pass out quick on ! lo0 route-to (%s %s) inet proto tcp from any port %s to any group %s flags any no state\n' \
+                "$IFACE" "$CLIENT_IP" "$FORWARD" "$group" >> "$PFCONF"
+        fi
         if [ "$LOCAL_NETWORK" -eq 1 ]; then
             # First, so local destinations take the normal route, tunnel or no
             # tunnel; none of them can leave the local network. The routers
@@ -428,14 +494,54 @@ if [ "$NVPNG" -gt 0 ]; then
         # Anything this IPv4-only tunnel cannot deliberately route stays
         # fail-closed too (IPv6, ICMP, and uncommon protocols included).
         #
+        # IPv6 is refused with an ICMPv6 port unreachable, TCP included, not
+        # with `return`. XNU's pf_test_rule sends a `return` RST only after
+        # pf_check_proto_cksum passes, and a locally sent segment still holds
+        # a pseudo-header checksum when en0 offloads it, so the RST is skipped
+        # and the SYN is silently dropped. Dual-stack browsers then wait on
+        # every IPv6 attempt (Google and YouTube worst of all). The ICMPv6
+        # branch has no such check, and tcp6_ctlinput aborts a SYN_SENT
+        # connection on PRC_UNREACH_PORT, so the app falls back to IPv4 at
+        # once. The error goes to the Mac's own address, over lo0: nothing
+        # leaves the machine. Port unreachable, not admin-unr: XNU maps
+        # ICMPv6 admin-prohibited to PRC_UNREACH_PROTOCOL, which IPv6 TCP
+        # treats as a soft error and retries.
+        printf 'block return-icmp6 (port-unr) out quick on ! lo0 inet6 from any to any group %s\n' \
+            "$group" >> "$PFCONF"
         # `return`, not `drop`: a silent drop leaves the app waiting for a
-        # timeout, so a blocked app looks hung rather than offline. `return`
-        # sends a TCP RST and an ICMP unreachable for UDP, so the app fails at
-        # once and says so. Every other protocol is still dropped silently,
-        # which is what `return` already does for them.
+        # timeout. For IPv4 UDP `return` sends an ICMP unreachable. Its TCP
+        # RST has the same checksum caveat as above. Every other protocol is
+        # still dropped silently.
         printf 'block return out quick on ! lo0 from any to any group %s\n' \
             "$group" >> "$PFCONF"
     done
+    if [ "$ROUTE_THROUGH" -eq 1 ] && [ "$FORWARD" -gt 0 ]; then
+        # answer_route is for the apps above only. Anything else on this Mac
+        # that answers, or sends, from the tunnel's own address is refused, so
+        # the forwarded port reaches no other program and an app that is off
+        # stays out of the VPN.
+        printf 'block return out quick on %s inet from %s to any\n' "$IFACE" "$CLIENT_IP" >> "$PFCONF"
+    fi
+fi
+
+# macOS sends whatever comes from the tunnel's own address out of the tunnel's
+# own interface, and drops it when that interface has no route: an incoming
+# connection would never get its answer. So while a port is forwarded, the
+# tunnel has a default route of its own. It is scoped to the interface, which
+# means only traffic from that address, or bound to it, ever takes it.
+answer_route() {
+    case "$IFACE" in utun[0-9]*) ;; *) return 1 ;; esac
+    # "get" falls back to the Mac's own default route, so look at the flags:
+    # that one must never be the one deleted.
+    $ROUTE -n get -ifscope "$IFACE" default 2>/dev/null |
+        $AWK -v card="$IFACE" '$1 == "interface:" && $2 == card { on = 1 } $1 == "flags:" && /IFSCOPE/ { scoped = 1 }
+                               END { exit !(on && scoped) }'
+}
+if [ "$ROUTE_THROUGH" -eq 0 ] || [ "$NVPNG" -eq 0 ]; then FORWARD=0; fi
+# Off goes before the rules that guard it, on comes after them. Only on a
+# tunnel that is ours: another VPN can have taken over the interface's number.
+if [ "$FORWARD" -eq 0 ] && [ "$OWNED_TUNNEL" -eq 1 ] && answer_route; then
+    $ROUTE -n delete -ifscope "$IFACE" -inet default >/dev/null 2>&1 || true
 fi
 
 # A scoped full-ruleset load replaces both translation and filter rules in this
@@ -796,13 +902,19 @@ mode=full
 # app asked for it, but the proxy backstop above can have held it back.
 local_access=0
 if [ "$NVPNG" -gt 0 ] && [ "$LOCAL_NETWORK" -eq 1 ]; then local_access=1; fi
+if [ "$FORWARD" -gt 0 ] && ! answer_route; then
+    $ROUTE -n add -inet default -interface "$IFACE" -ifscope "$IFACE" >/dev/null 2>&1 || true
+    # Said plainly, so the app doesn't show a port nobody can reach.
+    answer_route || FORWARD=0
+fi
+extras="local=$local_access lookups=$LOOKUPS forward=$FORWARD"
 {
     if [ "$NVPNG" -eq 0 ]; then
-        echo "ROUTES none tunnel=$OWNED_TUNNEL mode=$mode local=$local_access"
+        echo "ROUTES none tunnel=$OWNED_TUNNEL mode=$mode $extras"
     else
         printf 'ROUTES'
         for group in "${ROUTE_GROUPS[@]}"; do printf ' %s' "$group"; done
-        echo " tunnel=$OWNED_TUNNEL mode=$mode local=$local_access"
+        echo " tunnel=$OWNED_TUNNEL mode=$mode $extras"
     fi
 } || true
 exit 0

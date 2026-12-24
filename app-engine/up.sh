@@ -1,6 +1,9 @@
 #!/bin/bash
-# usage: up.sh <user> nord <country>
-#        up.sh <user> profile <id>
+# usage: up.sh <user> nord auto|<country>[/<city id>] [lookups]
+#        up.sh <user> profile <id> [lookups]
+#
+# "lookups" gets the tunnel ready to carry the Mac's name lookups as well.
+# route.sh sends them there, and only while apps are on the VPN.
 #
 # Brings up the WireGuard tunnel. Never touches the default route, and never
 # routes anything by itself — route.sh decides which app groups go through it.
@@ -17,6 +20,11 @@ DIR0="$(cd "$(dirname "$0")" && pwd)"
 RUSER="${1:?usage: up.sh <user> nord|profile <arg>}"
 MODE="${2:-nord}"
 ARG="${3:-}"
+case "${4:-}" in
+    '') LOOKUPS=0 ;;
+    lookups) LOOKUPS=1 ;;
+    *) echo "usage: up.sh <user> nord|profile <arg> [lookups]"; exit 1 ;;
+esac
 
 [ "$(id -u)" = 0 ] || { echo "must run as root"; exit 1; }
 [ "$RUSER" != "root" ] || { echo "refusing to operate for root"; exit 1; }
@@ -147,11 +155,11 @@ stop_legacy_process() {
 remove_known_state() {
     safe_root_dir "$STATE_DIR" || return 0
     rm -f "$STATE_DIR/interface" "$STATE_DIR/pid" \
-          "$STATE_DIR/client-ip" "$STATE_DIR/host" \
+          "$STATE_DIR/client-ip" "$STATE_DIR/host" "$STATE_DIR/dns" \
           "$STATE_DIR/.setup-pid" "$STATE_DIR/.setup-interface" \
           "$STATE_DIR"/.setup-pid.* "$STATE_DIR"/.setup-interface.* \
           "$STATE_DIR"/.interface-name.* "$STATE_DIR"/.interface.* \
-          "$STATE_DIR"/.pid.* "$STATE_DIR"/.client-ip.* "$STATE_DIR"/.host.*
+          "$STATE_DIR"/.pid.* "$STATE_DIR"/.client-ip.* "$STATE_DIR"/.host.* "$STATE_DIR"/.dns.*
     rmdir "$STATE_DIR" 2>/dev/null || true
 }
 
@@ -491,8 +499,9 @@ write_nord_peer() {
 }
 
 MTU=
+DNS_SERVER=none
 case "$MODE" in
-# ── NordVPN: their API hands us a server for the country you picked ─────────
+# ── NordVPN: their API hands us a server for the place you picked ─────────
 nord)
     COUNTRY="${ARG:-sg}"
     KEYFILE="$CONF/wg.key"
@@ -506,17 +515,37 @@ nord)
         echo "NOKEY: the WireGuard key is invalid"; exit 2
     }
     CLIENT_IP=10.5.0.2          # NordLynx always assigns this
+    DNS_SERVER=103.86.96.100    # NordVPN's own resolver, the same on every server
 
-    COUNTRIES_JSON=$(curl -sf --max-time 15 https://api.nordvpn.com/v1/servers/countries || true)
-    [ -n "$COUNTRIES_JSON" ] || { echo "NONET: can't reach NordVPN (no internet, or their API is down)"; exit 3; }
-
-    CID=$(printf '%s' "$COUNTRIES_JSON" |
-        "$VPNPARSE" country-id "$COUNTRY" 2>/dev/null || true)
-    case "$CID" in
-        ''|*[!0-9]*) echo "BADCOUNTRY: no NordVPN servers found for '$COUNTRY'"; exit 4 ;;
+    # "auto" is NordVPN's own pick for where this Mac is, "us" a country, and
+    # "us/8971718" one city in it. The city number goes into a URL, so it has
+    # to be digits and nothing else.
+    REC_URL="https://api.nordvpn.com/v1/servers/recommendations?filters\[servers_technologies\]\[identifier\]=wireguard_udp&limit=5"
+    CITY=""
+    case "$COUNTRY" in
+        */*) CITY=${COUNTRY#*/}; COUNTRY=${COUNTRY%%/*} ;;
     esac
-
-    REC_JSON=$(curl -sf --max-time 15 "https://api.nordvpn.com/v1/servers/recommendations?filters\[country_id\]=$CID&filters\[servers_technologies\]\[identifier\]=wireguard_udp&limit=5" || true)
+    case "$COUNTRY" in
+        auto|[A-Za-z][A-Za-z]) ;;
+        *) echo "BADCOUNTRY: '$COUNTRY' isn't a country code"; exit 4 ;;
+    esac
+    if [ "$COUNTRY" = auto ]; then
+        :
+    elif [ -n "$CITY" ]; then
+        case "$CITY" in *[!0-9]*) echo "BADCOUNTRY: that city isn't valid"; exit 4 ;; esac
+        [ "${#CITY}" -le 10 ] || { echo "BADCOUNTRY: that city isn't valid"; exit 4; }
+        REC_URL="$REC_URL&filters\[country_city_id\]=$CITY"
+    else
+        COUNTRIES_JSON=$(curl -sf --max-time 15 https://api.nordvpn.com/v1/servers/countries || true)
+        [ -n "$COUNTRIES_JSON" ] || { echo "NONET: can't reach NordVPN (no internet, or their API is down)"; exit 3; }
+        CID=$(printf '%s' "$COUNTRIES_JSON" |
+            "$VPNPARSE" country-id "$COUNTRY" 2>/dev/null || true)
+        case "$CID" in
+            ''|*[!0-9]*) echo "BADCOUNTRY: no NordVPN servers found for '$COUNTRY'"; exit 4 ;;
+        esac
+        REC_URL="$REC_URL&filters\[country_id\]=$CID"
+    fi
+    REC_JSON=$(curl -sf --max-time 15 "$REC_URL" || true)
     [ -n "$REC_JSON" ] || { echo "NONET: can't reach NordVPN server list"; exit 3; }
 
     SERVER_LINES=$(printf '%s' "$REC_JSON" |
@@ -564,6 +593,7 @@ profile)
     CLIENT_IP=$(echo "$PARSED" | awk '{print $1}')
     LABEL=$(echo "$PARSED" | awk '{print $2}')
     MTU=$(echo "$PARSED" | awk '{print $3}')
+    DNS_SERVER=$(echo "$PARSED" | awk '{print $4}')
     ;;
 *)
     echo "usage: up.sh <user> nord|profile <arg>"; exit 1 ;;
@@ -583,6 +613,8 @@ valid_ipv4 "$CLIENT_IP" || {
     echo "provider returned an invalid tunnel address" >&2
     exit 1
 }
+
+[ "$LOOKUPS" -eq 1 ] && valid_ipv4 "$DNS_SERVER" || DNS_SERVER=""
 
 # Do not silently build VPNonly inside another full-device VPN. The selected
 # provider endpoint itself must use a normal physical route; a foreign tunnel
@@ -661,7 +693,10 @@ MANAGING_NEW=1
 # so a route-to'd packet skips them and arrives with the LAN source, which
 # providers that enforce cryptokey routing (Mullvad, Proton, stock servers)
 # silently drop. NordLynx NATs any inner source, which hid this for months.
-WG_TUN_NAME_FILE="$NAME_TMP" WG_NAT_SOURCE="$CLIENT_IP" /usr/bin/nohup "$WG_GO" -f utun \
+# WG_DNS_SERVER, when set, sends the lookups that enter the tunnel to the VPN's
+# own server; they arrive addressed to the home router, which isn't in there.
+WG_TUN_NAME_FILE="$NAME_TMP" WG_NAT_SOURCE="$CLIENT_IP" WG_DNS_SERVER="$DNS_SERVER" \
+    /usr/bin/nohup "$WG_GO" -f utun \
     </dev/null >/dev/null 2>&1 &
 NEW_PID=$!
 write_setup_state setup-pid "$NEW_PID"
@@ -813,6 +848,7 @@ atomic_state_write() {
 atomic_state_write pid "$NEW_PID"
 atomic_state_write client-ip "$CLIENT_IP"
 atomic_state_write host "$LABEL"
+[ -z "$DNS_SERVER" ] || atomic_state_write dns "$DNS_SERVER"
 atomic_state_write interface "$NEW_IF"
 /bin/rm -f "$STATE_DIR/.setup-pid" "$STATE_DIR/.setup-interface"
 STATE_COMMITTED=1

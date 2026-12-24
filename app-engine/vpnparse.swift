@@ -122,6 +122,21 @@ private func nordServers() {
     if found == 0 { fail("NordVPN returned no usable WireGuard servers") }
 }
 
+private func ipv4Number(_ value: String) -> UInt32 {
+    value.split(separator: ".").reduce(0) { $0 << 8 | (UInt32($1) ?? 0) }
+}
+
+/// Whether the tunnel accepts packets for `address`: WireGuard drops anything
+/// outside AllowedIPs, so a DNS server beyond them could never answer.
+private func covered(_ address: String, by allowed: String) -> Bool {
+    allowed.split(separator: ",").contains { range in
+        let parts = range.split(separator: "/")
+        guard parts.count == 2, let prefix = UInt32(parts[1]) else { return false }
+        let mask: UInt32 = prefix == 0 ? 0 : ~UInt32(0) << (32 - prefix)
+        return ipv4Number(address) & mask == ipv4Number(String(parts[0])) & mask
+    }
+}
+
 private func parseWG(input: String, output: String) {
     guard let data = FileManager.default.contents(atPath: input),
           var text = String(data: data, encoding: .utf8) else { fail("cannot read config") }
@@ -188,7 +203,13 @@ private func parseWG(input: String, output: String) {
     if let psk = peer["presharedkey"] { lines.append("PresharedKey = \(psk)") }
     lines += ["Endpoint = \(endpoint)", "AllowedIPs = \(allowed4)", "PersistentKeepalive = 25", ""]
     writePrivateFile(lines.joined(separator: "\n"), to: output)
-    print("\(ipv4) \(endpoint) \(mtu)")
+
+    // Where to send name lookups when the user wants them in the tunnel: the
+    // config's own server, or a public one for a server that names none.
+    let dns = (interface["dns"] ?? "").split(whereSeparator: { ",; ".contains($0) }).map(String.init)
+        .first { validIPv4($0) && !$0.hasPrefix("127.") && covered($0, by: allowed4) }
+        ?? (covered("1.1.1.1", by: allowed4) ? "1.1.1.1" : "none")
+    print("\(ipv4) \(endpoint) \(mtu) \(dns)")
 }
 
 let args = CommandLine.arguments
