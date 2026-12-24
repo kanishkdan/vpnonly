@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "2.0.1",
   "url": "https://vpnonly.app/",
-  "notes": "- **Choose a city, not just a country.** New York, London, Sydney and more, or leave it on Fastest.\n- **Save your setups.** Keep a set of apps and a location under one name, like Work, and switch in one click.\n- **DNS through the VPN.** An option in the \u22ef menu hides the sites you look up from your internet provider too.\n- **Port forwarding.** For torrent apps on VPNs that offer it. Type in your port, or let VPNonly ask Proton VPN for one.\n- **Intel Macs.** The same download now runs on both kinds of Mac.\n- **YouTube, Google and other big sites load properly.** Switched-on browsers no longer stall on IPv6."
+  "notes": "- **Clearer NordVPN warning.** It now names the right setting: Real-time protection (Threat Protection Pro in older versions), which can send apps around the VPN. If you hid the old warning, you'll see the new one once."
 }

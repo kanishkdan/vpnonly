@@ -7,6 +7,20 @@
     <language>en</language>
 
     <item>
+      <title>Version 2.0.1</title>
+      <pubDate>Thu, 24 Dec 2026 22:51:42 +0530</pubDate>
+      <sparkle:version>2.0.1</sparkle:version>
+      <sparkle:shortVersionString>2.0.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<ul>
+  <li><b>Clearer NordVPN warning.</b> It now names the right setting: Real-time protection (Threat Protection Pro in older versions), which can send apps around the VPN. If you hid the old warning, you&#x27;ll see the new one once.</li>
+</ul>]]></description>
+      <enclosure url="https://vpnonly.app/VPNonly-2.0.1.zip"
+                 sparkle:edSignature="bV/FYHDWx89kgYMC5ifydkDTMjoGmKU3Nd2mIDD9sDlj1qYUsuYWgt0S1xoet/QH5lcp4k6czJbXjlUjFNqGBw=="
+                 length="5981829"
+                 type="application/octet-stream" />
+    </item>
+    <item>
       <title>Version 2.0.0</title>
       <pubDate>Thu, 24 Dec 2026 19:27:13 +0530</pubDate>
       <sparkle:version>2.0.0</sparkle:version>
@@ -20,7 +34,7 @@
   <li><b>Intel Macs.</b> The same download now runs on both kinds of Mac.</li>
   <li><b>YouTube, Google and other big sites load properly.</b> Switched-on browsers no longer stall on IPv6.</li>
 </ul>]]></description>
-      <enclosure url="https://vpnonly.app/VPNonly-2.0.0.zip"
+      <enclosure url="https://github.com/kanishkdan/vpnonly/releases/download/v2.0.0/VPNonly-2.0.0.zip"
                  sparkle:edSignature="Ks67EoP6P8tTz9Gmp84F0Va3+2srQyMAQrDU9FZIcDCiYZfC43kZYS0z+0DnNChTGpHNxyR1fhaGQZ8cr3kvCw=="
                  length="5981542"
                  type="application/octet-stream" />
