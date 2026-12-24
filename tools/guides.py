@@ -33,6 +33,7 @@ GLYPHS = {
     "table": '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9.5 9.5v10"/>',
     "terminal": '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7.5 10l3 2.5-3 2.5M12.5 15.5h4"/>',
     "chip": '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M9.5 3.5v3M14.5 3.5v3M9.5 17.5v3M14.5 17.5v3M3.5 9.5h3M3.5 14.5h3M17.5 9.5h3M17.5 14.5h3"/>',
+    "school": '<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v5c1.5 1.4 3.4 2 5.5 2s4-.6 5.5-2v-5M21.5 9.5v5"/>',
     "globe": '<circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.8" ry="8.5"/><path d="M3.8 9h16.4M3.8 15h16.4"/>',
 }
 
@@ -102,6 +103,8 @@ GUIDES = {
         "curl, yt-dlp or a script in the tunnel with the free command-line tool, while SSH and git stay put."),
     "bank-blocks-vpn-mac.html": ("glyph:home", "Your bank blocks the VPN? Keep it off, on your Mac",
         "Stop toggling the VPN for your bank. Put only the app that needs it on the VPN."),
+    "university-vpn-one-app-mac.html": ("glyph:school", "Your university's VPN for one app on a Mac",
+        "How to tell if it can be done, where eduVPN hides the file, and what to do when it expires."),
     "vpnonly-intel-mac.html": ("glyph:chip", "Does VPNonly work on an Intel Mac?",
         "Yes, since 2.0. One download runs on Intel and Apple Silicon, on macOS 13 or newer."),
 }
