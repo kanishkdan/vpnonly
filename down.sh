@@ -41,9 +41,9 @@ fi
 if [ -n "$HELD" ]; then
     # Swap to the block rule alone. One load, so there is no instant in which
     # the group has no rule, and nothing new enters the tunnel while it comes
-    # down. The rule is the same one up.sh loads.
+    # down. The block rules are the same ones up.sh loads.
     PFRULES=$(mktemp)
-    printf 'block return out quick on ! lo0 from any to any group vpnonly\n' > "$PFRULES"
+    printf 'block return-icmp6 (port-unr) out quick on ! lo0 inet6 from any to any group vpnonly\nblock return out quick on ! lo0 from any to any group vpnonly\n' > "$PFRULES"
     if pfctl -q -a "$ANCHOR" -f "$PFRULES" 2>/dev/null; then
         echo "PF: route removed, kill switch kept for apps still in the group"
     else

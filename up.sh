@@ -190,15 +190,18 @@ chown "$RUSER" "$CONF/tunnel-if" "$CONF/tunnel-ip" "$CONF/tunnel-pid"
 # Everything goes in VPNonly's own anchor. /etc/pf.conf is never read, rebuilt
 # or reloaded, so other firewall tools keep their rules and we keep ours.
 #
-# Rule order matters: both rules are `quick`, so the first match wins and the
+# Rule order matters: every rule is `quick`, so the first match wins and the
 # pass must come first. `on ! lo0` keeps loopback out of it, or a routed app
 # would lose its own localhost connections. `return` rather than `drop` so a
-# blocked app fails immediately instead of hanging until it times out.
+# blocked app fails immediately instead of hanging until it times out. IPv6
+# gets its own ICMPv6 refusal: macOS skips the TCP reset `return` sends for
+# IPv6 (checksum offload), so browsers would wait on every v6 address.
 PFRULES=$(mktemp)
 {
     # No nat rule: PF can't translate a packet it route-to's on macOS, so
     # wireguard-go rewrites the source instead (WG_NAT_SOURCE above). See README.
     printf 'pass out quick on ! lo0 route-to (%s %s) inet proto { tcp udp } from any to any group vpnonly keep state\n' "$IF" "$CLIENT_IP"
+    printf 'block return-icmp6 (port-unr) out quick on ! lo0 inet6 from any to any group vpnonly\n'
     printf 'block return out quick on ! lo0 from any to any group vpnonly\n'
 } > "$PFRULES"
 
