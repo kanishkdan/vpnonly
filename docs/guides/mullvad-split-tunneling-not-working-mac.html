@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mullvad split tunneling not working on Mac</title>
+<meta name="description" content="Fixes for Mullvad split tunneling on macOS: Full Disk Access, the failed-to-enable error, AdGuard, stale app lists, and what it can't do at all.">
+<link rel="canonical" href="https://vpnonly.app/guides/mullvad-split-tunneling-not-working-mac.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="VPNonly">
+<meta property="og:url" content="https://vpnonly.app/guides/mullvad-split-tunneling-not-working-mac.html">
+<meta property="og:title" content="Mullvad split tunneling not working on Mac">
+<meta property="og:description" content="Fixes for Mullvad split tunneling on macOS: Full Disk Access, the failed-to-enable error, AdGuard, stale app lists, and what it can't do at all.">
+<meta property="og:image" content="https://vpnonly.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kanishkrazdan">
+<meta name="twitter:title" content="Mullvad split tunneling not working on Mac">
+<meta name="twitter:description" content="Fixes for Mullvad split tunneling on macOS: Full Disk Access, the failed-to-enable error, AdGuard, stale app lists, and what it can't do at all.">
+<meta name="twitter:image" content="https://vpnonly.app/og.png">
+<link rel="icon" type="image/png" href="../icon.png">
+<link rel="stylesheet" href="../site.css">
+<script>
+  // Count visits on the real site only, never on a local preview.
+  if (location.hostname === "vpnonly.app") {
+    const gc = document.createElement("script");
+    gc.async = true;
+    gc.src = "//gc.zgo.at/count.js";
+    gc.dataset.goatcounter = "https://vpnonly.goatcounter.com/count";
+    document.head.appendChild(gc);
+    const cf = document.createElement("script");
+    cf.defer = true;
+    cf.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    cf.dataset.cfBeacon = '{"token": "7c46f36f17e44f7693519b06b101987a"}';
+    document.head.appendChild(cf);
+  }
+</script>
+<script type="speculationrules">
+{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*.zip"}}]}, "eagerness": "moderate"}]}
+</script>
+<script src="../site.js" defer></script>
+</head>
+<body>
+<div class="shell">
+
+<header class="wrap nav">
+  <a class="brand" href="../">
+    <svg viewBox="0 0 26 30" aria-hidden="true"><path d="M13 1l11 4v9c0 7.5-4.8 13.6-11 15C6.8 27.6 2 21.5 2 14V5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M13 1l-11 4v9c0 7.5 4.8 13.6 11 15z" fill="currentColor"/></svg>
+    VPNonly
+  </a>
+  <nav aria-label="Site">
+    <a href="../how-it-works.html">How it works</a>
+    <a href="./" aria-current="page">Guides</a>
+    <a href="../faq.html">FAQ</a>
+    <a href="../install.html">Install</a>
+    <a href="https://github.com/kanishkdan/vpnonly">GitHub</a>
+  </nav>
+  <a class="nav-buy" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-nav-mullvad-split-tunneling-not-working-mac">Buy · $19</a>
+</header>
+
+<div class="solo">
+<p class="crumb"><a href="./">Guides</a></p>
+<h1>Mullvad split tunneling not working on Mac</h1>
+<p>Start with Full Disk Access. Mullvad's split tunneling can't be switched on without it. These fixes come from Mullvad's <a href="https://mullvad.net/en/help/split-tunneling-with-the-mullvad-app">help page</a>, checked 27 December 2026.</p>
+
+<h2>It won't switch on</h2>
+<ul>
+  <li><strong>macOS 27.2 and earlier:</strong> turn on Mullvad VPN in System Settings &rarr; Privacy &amp; Security &rarr; Full Disk Access, then quit Mullvad and open it again.</li>
+  <li><strong>macOS 27.3 and later:</strong> you need Mullvad VPN 2026.6 or newer, and the steps differ. Follow the help page.</li>
+  <li><strong>"Failed to enable split tunneling":</strong> remove Mullvad VPN from the Full Disk Access list, add it again, then turn split tunneling off and on.</li>
+</ul>
+
+<h2>It's on, but an app behaves wrong</h2>
+<ul>
+  <li><strong>AdGuard for Mac</strong> can stop it working. Quit it and test again.</li>
+  <li><strong>You renamed or removed an excluded app:</strong> run <code>mullvad split-tunnel get</code> to see the list, and <code>mullvad split-tunnel app clear</code> to empty it.</li>
+  <li><strong>Safari</strong> and other WebKit apps can't be excluded.</li>
+  <li><strong>SSH, Plex and other servers</strong> on your Mac: only outgoing connections are excluded, not incoming ones.</li>
+</ul>
+
+<h2>If you wanted the opposite</h2>
+<p>Mullvad's split tunneling only takes apps <em>out</em> of the VPN. If you want your Mac on its normal connection and one app on Mullvad, no setting does that, and Mullvad says it isn't planning one.</p>
+<p>VPNonly does it with a Mullvad WireGuard config: <a href="mullvad-split-tunneling-mac.html">set it up in a few steps</a>. Quit Mullvad's own app first. Safari and other WebKit apps can't be put on the VPN with VPNonly either.</p>
+<p class="cta"><a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-mullvad-split-tunneling-not-working-mac">Buy for Mac — $19</a></p>
+<p class="note">The app’s <a href="https://github.com/kanishkdan/vpnonly/tree/main/app-engine">exact privileged engine source</a> is public and MIT licensed.</p>
+<h2>More guides</h2>
+<p><a href="mullvad-split-tunneling-mac.html">Mullvad split tunneling on Mac</a> · <a href="mullvad-qbittorrent-mac.html">qBittorrent through Mullvad</a> · <a href="whole-mac-on-vpn.html">Why does my whole Mac go through the VPN?</a></p>
+</div>
+
+</div>
+<footer class="wrap foot">
+  <span class="me">Made by <a href="https://x.com/kanishkrazdan">Kanishk</a></span>
+  <a href="./">Guides</a>
+  <a href="../download.html">Download</a>
+  <a href="https://customer.dodopayments.com/login/bus_0NlVlYzwOq7gzrk1tWl0u">Your purchases</a>
+  <a href="../changelog.html">Changelog</a>
+  <a href="../terms.html">Terms &amp; privacy</a>
+</footer>
+<div class="buybar" hidden>
+  <span><b>VPNonly</b> · $19 once</span>
+  <a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-bar-mullvad-split-tunneling-not-working-mac">Get it</a>
+</div>
+</body>
+</html>

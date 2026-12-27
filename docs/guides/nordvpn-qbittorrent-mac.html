@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Only qBittorrent through NordVPN on a Mac</title>
+<meta name="description" content="NordVPN's Mac app has no split tunneling. How to put just qBittorrent on your Nord account, with a kill switch, while the rest of the Mac stays normal.">
+<link rel="canonical" href="https://vpnonly.app/guides/nordvpn-qbittorrent-mac.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="VPNonly">
+<meta property="og:url" content="https://vpnonly.app/guides/nordvpn-qbittorrent-mac.html">
+<meta property="og:title" content="Only qBittorrent through NordVPN on a Mac">
+<meta property="og:description" content="NordVPN's Mac app has no split tunneling. How to put just qBittorrent on your Nord account, with a kill switch, while the rest of the Mac stays normal.">
+<meta property="og:image" content="https://vpnonly.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kanishkrazdan">
+<meta name="twitter:title" content="Only qBittorrent through NordVPN on a Mac">
+<meta name="twitter:description" content="NordVPN's Mac app has no split tunneling. How to put just qBittorrent on your Nord account, with a kill switch, while the rest of the Mac stays normal.">
+<meta name="twitter:image" content="https://vpnonly.app/og.png">
+<link rel="icon" type="image/png" href="../icon.png">
+<link rel="stylesheet" href="../site.css">
+<script>
+  // Count visits on the real site only, never on a local preview.
+  if (location.hostname === "vpnonly.app") {
+    const gc = document.createElement("script");
+    gc.async = true;
+    gc.src = "//gc.zgo.at/count.js";
+    gc.dataset.goatcounter = "https://vpnonly.goatcounter.com/count";
+    document.head.appendChild(gc);
+    const cf = document.createElement("script");
+    cf.defer = true;
+    cf.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    cf.dataset.cfBeacon = '{"token": "7c46f36f17e44f7693519b06b101987a"}';
+    document.head.appendChild(cf);
+  }
+</script>
+<script type="speculationrules">
+{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*.zip"}}]}, "eagerness": "moderate"}]}
+</script>
+<script src="../site.js" defer></script>
+</head>
+<body>
+<div class="shell">
+
+<header class="wrap nav">
+  <a class="brand" href="../">
+    <svg viewBox="0 0 26 30" aria-hidden="true"><path d="M13 1l11 4v9c0 7.5-4.8 13.6-11 15C6.8 27.6 2 21.5 2 14V5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M13 1l-11 4v9c0 7.5 4.8 13.6 11 15z" fill="currentColor"/></svg>
+    VPNonly
+  </a>
+  <nav aria-label="Site">
+    <a href="../how-it-works.html">How it works</a>
+    <a href="./" aria-current="page">Guides</a>
+    <a href="../faq.html">FAQ</a>
+    <a href="../install.html">Install</a>
+    <a href="https://github.com/kanishkdan/vpnonly">GitHub</a>
+  </nav>
+  <a class="nav-buy" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-nav-nordvpn-qbittorrent-mac">Buy · $19</a>
+</header>
+
+<div class="solo">
+<p class="crumb"><a href="./">Guides</a></p>
+<h1>Only qBittorrent through NordVPN on a Mac</h1>
+<p>NordVPN's Mac app has no split tunneling, so it can't put qBittorrent on the VPN and leave everything else alone.</p>
+<p>VPNonly does that with the Nord account you already pay for: qBittorrent goes through NordVPN, and your browser, calls and everything else stay on your normal connection. Nord doesn't officially support this, so it could change. <a href="nordvpn-split-tunneling-mac.html">How it works with a Nord account</a>.</p>
+
+<h2>1. Connect your Nord account</h2>
+<ol>
+  <li>Get an access token at <a href="https://my.nordaccount.com/dashboard/nordvpn/manual-configuration/">my.nordaccount.com &rarr; Manual configuration &rarr; Access token</a>.</li>
+  <li>Quit NordVPN's own app. Two VPNs sharing one Mac get in each other's way.</li>
+  <li>Install <a href="../">VPNonly</a>, paste the token in once, and pick a country.</li>
+</ol>
+
+<h2>2. Put qBittorrent on it</h2>
+<ol>
+  <li>If you ever tied qBittorrent to a VPN interface, open its preferences, go to <strong>Advanced</strong> and set <strong>Network interface</strong> back to any interface.</li>
+  <li>Find qBittorrent in the list and switch it on. If it's open, it closes and reopens once.</li>
+  <li>Click <strong>Check</strong>. It shows the address qBittorrent is using next to your Mac's own. They should differ.</li>
+</ol>
+
+<h2>If the VPN drops</h2>
+<p>qBittorrent is cut off until the tunnel is back. It doesn't fall back to your normal connection.</p>
+
+<h2>Port forwarding</h2>
+<p>NordVPN <a href="https://support.nordvpn.com/hc/en-us/articles/19483392309649-Does-NordVPN-offer-port-forwarding">doesn't offer port forwarding</a> on its standard servers, only with its Dedicated Server add-on, which we haven't tried with VPNonly. Downloads work without it. Seeding can be slower, because other people can't start connections to you.</p>
+
+<h2>Worth knowing</h2>
+<ul>
+  <li><strong>DNS:</strong> lookups go through your normal resolver, so your ISP can see which tracker names qBittorrent looks up, though not the traffic. <strong>DNS Through the VPN</strong> in the &ctdot; menu changes that, for the whole Mac.</li>
+  <li><strong>IPv6:</strong> apps on the VPN use IPv4 only, so nothing gets out over IPv6.</li>
+</ul>
+<p>A VPN changes the address other peers see. It doesn't change what's legal to download where you live.</p>
+<p class="cta"><a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-nordvpn-qbittorrent-mac">Buy for Mac — $19</a></p>
+<p class="note">The app’s <a href="https://github.com/kanishkdan/vpnonly/tree/main/app-engine">exact privileged engine source</a> is public and MIT licensed.</p>
+<h2>More guides</h2>
+<p><a href="nordvpn-split-tunneling-mac.html">NordVPN split tunneling on Mac</a> · <a href="torrent-vpn-only-mac.html">Torrents through any VPN</a> · <a href="mullvad-qbittorrent-mac.html">qBittorrent through Mullvad</a></p>
+</div>
+
+</div>
+<footer class="wrap foot">
+  <span class="me">Made by <a href="https://x.com/kanishkrazdan">Kanishk</a></span>
+  <a href="./">Guides</a>
+  <a href="../download.html">Download</a>
+  <a href="https://customer.dodopayments.com/login/bus_0NlVlYzwOq7gzrk1tWl0u">Your purchases</a>
+  <a href="../changelog.html">Changelog</a>
+  <a href="../terms.html">Terms &amp; privacy</a>
+</footer>
+<div class="buybar" hidden>
+  <span><b>VPNonly</b> · $19 once</span>
+  <a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-bar-nordvpn-qbittorrent-mac">Get it</a>
+</div>
+</body>
+</html>

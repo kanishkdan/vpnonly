@@ -107,12 +107,17 @@ GUIDES = {
         "How to tell if it can be done, where eduVPN hides the file, and what to do when it expires."),
     "vpnonly-intel-mac.html": ("glyph:chip", "Does VPNonly work on an Intel Mac?",
         "Yes, since 2.0. One download runs on Intel and Apple Silicon, on macOS 13 or newer."),
+    "nordvpn-qbittorrent-mac.html": ("logo:nordvpn", "Only qBittorrent through NordVPN on a Mac",
+        "Nord's Mac app can't split by app. Put qBittorrent on your Nord account, with a kill switch."),
+    "mullvad-split-tunneling-not-working-mac.html": ("logo:mullvad", "Mullvad split tunneling not working on Mac",
+        "Full Disk Access, the failed-to-enable error, AdGuard, and what Mullvad's app can't do."),
 }
 
 # Guides that never take the homepage's "newest" slot. A comparison sends
 # readers to competitors, which is fine on the guides page but not as the
 # first thing a buyer sees. The qBittorrent one would repeat the torrent card.
-HOME_SKIP = {"split-tunneling-apps-mac.html", "splittunnel-vs-vpnonly-mac.html", "mullvad-qbittorrent-mac.html"}
+HOME_SKIP = {"split-tunneling-apps-mac.html", "splittunnel-vs-vpnonly-mac.html", "mullvad-qbittorrent-mac.html",
+             "nordvpn-qbittorrent-mac.html", "mullvad-split-tunneling-not-working-mac.html"}
 
 # After the newest guide, the homepage shows these, in this order.
 PINNED = ["torrent-vpn-only-mac.html", "vpn-one-app-mac.html", "whatsapp-calls-mac-uae.html",
