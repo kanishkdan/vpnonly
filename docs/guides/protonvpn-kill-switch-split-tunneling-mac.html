@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proton VPN kill switch and split tunneling together on Mac</title>
+<meta name="description" content="Proton's Mac app makes you pick one. How to keep one app on Proton VPN, blocked whenever the VPN is off, with the rest of your Mac left alone.">
+<link rel="canonical" href="https://vpnonly.app/guides/protonvpn-kill-switch-split-tunneling-mac.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="VPNonly">
+<meta property="og:url" content="https://vpnonly.app/guides/protonvpn-kill-switch-split-tunneling-mac.html">
+<meta property="og:title" content="Proton VPN kill switch and split tunneling together on Mac">
+<meta property="og:description" content="Proton's Mac app makes you pick one. How to keep one app on Proton VPN, blocked whenever the VPN is off, with the rest of your Mac left alone.">
+<meta property="og:image" content="https://vpnonly.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kanishkrazdan">
+<meta name="twitter:title" content="Proton VPN kill switch and split tunneling together on Mac">
+<meta name="twitter:description" content="Proton's Mac app makes you pick one. How to keep one app on Proton VPN, blocked whenever the VPN is off, with the rest of your Mac left alone.">
+<meta name="twitter:image" content="https://vpnonly.app/og.png">
+<link rel="icon" type="image/png" href="../icon.png">
+<link rel="stylesheet" href="../site.css">
+<script>
+  // Count visits on the real site only, never on a local preview.
+  if (location.hostname === "vpnonly.app") {
+    const gc = document.createElement("script");
+    gc.async = true;
+    gc.src = "//gc.zgo.at/count.js";
+    gc.dataset.goatcounter = "https://vpnonly.goatcounter.com/count";
+    document.head.appendChild(gc);
+    const cf = document.createElement("script");
+    cf.defer = true;
+    cf.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    cf.dataset.cfBeacon = '{"token": "7c46f36f17e44f7693519b06b101987a"}';
+    document.head.appendChild(cf);
+  }
+</script>
+<script type="speculationrules">
+{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*.zip"}}]}, "eagerness": "moderate"}]}
+</script>
+<script src="../site.js" defer></script>
+</head>
+<body>
+<div class="shell">
+
+<header class="wrap nav">
+  <a class="brand" href="../">
+    <svg viewBox="0 0 26 30" aria-hidden="true"><path d="M13 1l11 4v9c0 7.5-4.8 13.6-11 15C6.8 27.6 2 21.5 2 14V5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M13 1l-11 4v9c0 7.5 4.8 13.6 11 15z" fill="currentColor"/></svg>
+    VPNonly
+  </a>
+  <nav aria-label="Site">
+    <a href="../how-it-works.html">How it works</a>
+    <a href="./" aria-current="page">Guides</a>
+    <a href="../faq.html">FAQ</a>
+    <a href="../install.html">Install</a>
+    <a href="https://github.com/kanishkdan/vpnonly">GitHub</a>
+  </nav>
+  <a class="nav-buy" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-nav-protonvpn-kill-switch-split-tunneling-mac">Buy · $19</a>
+</header>
+
+<div class="solo">
+<p class="crumb"><a href="./">Guides</a></p>
+<h1>Proton VPN kill switch and split tunneling together on Mac</h1>
+<p>Proton's Mac app won't run both. Its <a href="https://protonvpn.com/support/what-is-kill-switch">kill switch page</a> says you have to turn split tunneling off to use the kill switch, and that only Windows can use them together (checked 28 December 2026).</p>
+<p>So in Proton's app you choose between:</p>
+<ul>
+  <li><strong>Kill switch:</strong> the whole Mac goes offline if the VPN drops, and you can't reach devices on your local network while it's on.</li>
+  <li><strong>Split tunneling:</strong> some apps skip the VPN, but nothing is blocked if the VPN drops.</li>
+</ul>
+
+<h2>One app on Proton, blocked when the VPN is off</h2>
+<p>If you only need the VPN for a torrent app or one browser, turn it around: put just that app on Proton, and block just that app.</p>
+<ol>
+  <li>In your <a href="https://account.protonvpn.com/downloads">Proton account</a>, go to Downloads &rarr; WireGuard configuration, pick a server and download the <code>.conf</code> file. The free plan can do this too.</li>
+  <li>Quit Proton's own app.</li>
+  <li>Install <a href="../">VPNonly</a>, open the <strong>&ctdot;</strong> menu and choose <strong>Import WireGuard config…</strong>.</li>
+  <li>Find your app in the list and switch it on. It closes and reopens once.</li>
+  <li>In the <strong>&ctdot;</strong> menu, turn on <strong>Keep Apps Blocked When Disconnected</strong> and <strong>Open at Login</strong>.</li>
+</ol>
+
+<h2>What happens when</h2>
+<ul>
+  <li><strong>The VPN drops:</strong> the app is blocked until VPNonly gets it back.</li>
+  <li><strong>You press Disconnect:</strong> the app stays blocked until you connect again. It can still reach your printer, NAS and router pages.</li>
+  <li><strong>You quit VPNonly with the VPN off:</strong> it asks. If you keep the app blocked, it loses the local network too.</li>
+  <li><strong>You restart the Mac:</strong> nothing is blocked until VPNonly opens. Take the app out of your own login items, so it can't start first.</li>
+</ul>
+<p>The rest of your Mac stays on its normal connection the whole time.</p>
+<p>Safari and other WebKit apps can't be put on the VPN with VPNonly. The steps come from Proton's setup pages; we haven't tested Proton's servers ourselves.</p>
+<p class="cta"><a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-protonvpn-kill-switch-split-tunneling-mac">Buy for Mac — $19</a></p>
+<p class="note">The app’s <a href="https://github.com/kanishkdan/vpnonly/tree/main/app-engine">exact privileged engine source</a> is public and MIT licensed. Prefer the terminal? The <a href="https://github.com/kanishkdan/vpnonly#install">free command-line version</a> works with Proton too, free plan included: install it with Homebrew and run <code>vpnonly import</code> on the <code>.conf</code>.</p>
+<h2>More guides</h2>
+<p><a href="protonvpn-split-tunneling-mac.html">Proton VPN split tunneling on Mac</a> · <a href="torrent-vpn-only-mac.html">Torrents through any VPN</a> · <a href="mac-vpn-split-tunneling.html">Which Mac VPNs have split tunneling?</a></p>
+</div>
+
+</div>
+<footer class="wrap foot">
+  <span class="me">Made by <a href="https://x.com/kanishkrazdan">Kanishk</a></span>
+  <a href="./">Guides</a>
+  <a href="../download.html">Download</a>
+  <a href="https://customer.dodopayments.com/login/bus_0NlVlYzwOq7gzrk1tWl0u">Your purchases</a>
+  <a href="../changelog.html">Changelog</a>
+  <a href="../terms.html">Terms &amp; privacy</a>
+</footer>
+<div class="buybar" hidden>
+  <span><b>VPNonly</b> · $19 once</span>
+  <a class="btn" href="https://dodo.pe/get-vpnonly" data-goatcounter-click="buy-bar-protonvpn-kill-switch-split-tunneling-mac">Get it</a>
+</div>
+</body>
+</html>

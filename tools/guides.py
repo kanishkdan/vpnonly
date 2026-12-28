@@ -41,6 +41,8 @@ GLYPHS = {
 # are only needed for guides that can appear on the homepage. Guides that went
 # up the same day keep this order.
 GUIDES = {
+    "protonvpn-kill-switch-split-tunneling-mac.html": ("logo:protonvpn", "Proton VPN kill switch and split tunneling together",
+        "Proton's Mac app makes you pick one. How to keep one app on Proton, blocked whenever the VPN is off."),
     "mac-vpn-split-tunneling.html": ("glyph:table", "Which Mac VPNs have split tunneling?",
         "Checked against each provider's own docs: who supports it on macOS, who doesn't, and the limits."),
     "split-tunneling-apps-mac.html": ("glyph:table", "Split tunneling apps for Mac, compared",
