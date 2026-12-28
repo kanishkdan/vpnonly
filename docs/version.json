@@ -1,5 +1,5 @@
 {
-  "version": "2.0.1",
+  "version": "2.1.0",
   "url": "https://vpnonly.app/",
-  "notes": "- **Clearer NordVPN warning.** It now names the right setting: Real-time protection (Threat Protection Pro in older versions), which can send apps around the VPN. If you hid the old warning, you'll see the new one once."
+  "notes": "- **Keep apps blocked after you disconnect.** Turn on Keep Apps Blocked When Disconnected in the \u22ef menu, and the apps on the VPN stay offline when you press Disconnect. Your local network still works, and everything else on the Mac stays online.\n- **Open at Login.** VPNonly can open when you log in, so it's there to catch your apps after a restart. It's in the \u22ef menu too.\n- **Disconnect always wins.** If the VPN had just dropped and VPNonly was about to reconnect, pressing Disconnect could be undone a few seconds later. It isn't any more."
 }
