@@ -463,6 +463,24 @@ figure.trypop { margin: 26px 0 30px; display: grid; justify-items: center; gap: 
 /* the price-change note under each buy button (site.js) */
 .deal { margin-top: 12px; font-size: 15px; line-height: 1.5; color: var(--muted); }
 .deal b { color: var(--ink); font-weight: 650; }
+/* the price banner and the snow, which falls behind the page's text */
+.promo { padding: 9px 20px; background: var(--btn); color: var(--btn-text); font-size: 15px; line-height: 1.45; text-align: center; text-wrap: balance; }
+.promo a { color: inherit; font-weight: 650; text-decoration-color: currentColor; outline-color: currentColor; white-space: nowrap; }
+.snow { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; --flake: #a9bfe0; }
+.snow i {
+  position: absolute; top: -24px; width: calc(var(--size) * 7px); aspect-ratio: 1;
+  background: radial-gradient(closest-side, var(--flake) 35%, transparent);
+  animation: snow-fall var(--fall) linear var(--from) infinite, snow-sway 5s ease-in-out var(--from) infinite alternate;
+}
+.snow i:nth-child(3n) {
+  width: calc(var(--size) * 15px); background: var(--flake);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath id='a' d='M12 12V1.5M9 4l3 3 3-3'/%3E%3Cuse href='%23a' transform='rotate(60 12 12)'/%3E%3Cuse href='%23a' transform='rotate(120 12 12)'/%3E%3Cuse href='%23a' transform='rotate(180 12 12)'/%3E%3Cuse href='%23a' transform='rotate(240 12 12)'/%3E%3Cuse href='%23a' transform='rotate(300 12 12)'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath id='a' d='M12 12V1.5M9 4l3 3 3-3'/%3E%3Cuse href='%23a' transform='rotate(60 12 12)'/%3E%3Cuse href='%23a' transform='rotate(120 12 12)'/%3E%3Cuse href='%23a' transform='rotate(180 12 12)'/%3E%3Cuse href='%23a' transform='rotate(240 12 12)'/%3E%3Cuse href='%23a' transform='rotate(300 12 12)'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@keyframes snow-fall { to { translate: 0 calc(100vh + 48px); } }
+@keyframes snow-sway { from { transform: translateX(calc(var(--sway) * -1)) rotate(-40deg); } to { transform: translateX(var(--sway)) rotate(40deg); } }
+@media (prefers-color-scheme: dark) { .snow { --flake: #dfe8f7; } }
+@media (max-width: 759px) { .snow i:nth-child(n + 31) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .snow { display: none; } }
 
 /* what people say: one row of quotes that drifts left for ever (site.js
    clones the row so it loops without a jump). It stops while you hover or
