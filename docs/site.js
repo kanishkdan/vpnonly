@@ -59,35 +59,6 @@
   });
 })();
 
-// The price goes from $19 to $29 on January 1, 2027. Until then every buy
-// button says so, a banner at the top counts the days, and it snows. All of it
-// stops by itself once December 31 is over in every time zone, so it can't
-// outlive the offer.
-(() => {
-  if (Date.now() >= Date.UTC(2027, 0, 1, 12)) return;
-  const days = Math.ceil((new Date(2027, 0, 1) - Date.now()) / 864e5);
-  const when = days > 1 ? `in ${days} days` : days === 1 ? "tomorrow" : "today";
-  const promo = document.createElement("aside");
-  promo.className = "promo";
-  promo.setAttribute("aria-label", "Price change");
-  promo.innerHTML = `<b>Price goes up ${when}.</b> VPNonly is $19 now and $29 from January 1. <a href="https://dodo.pe/get-vpnonly">Buy now</a>`;
-  promo.querySelector("a").addEventListener("click", () => window.goatcounter?.count?.({ path: "buy-banner", event: true }));
-  const snow = document.createElement("div");
-  snow.className = "snow";
-  snow.setAttribute("aria-hidden", "true");
-  const some = (min, max) => (min + Math.random() * (max - min)).toFixed(2);
-  snow.innerHTML = Array.from({ length: 90 }, () =>
-    `<i style="left:${some(0, 100)}%;--size:${some(.6, 1.3)};--sway:${some(-40, 40)}px;--fall:${some(11, 26)}s;--from:-${some(0, 26)}s;opacity:${some(.35, .9)}"></i>`).join("");
-  document.body.prepend(promo, snow);
-  document.querySelectorAll('a.btn[href*="get-vpnonly"]').forEach(btn => {
-    if (btn.closest(".buybar")) return;
-    const note = document.createElement("p");
-    note.className = "deal";
-    note.innerHTML = "<b>$19 until December 31.</b> $29 from January 1.";
-    (btn.closest(".cta") || btn).after(note);
-  });
-})();
-
 // "Will it work with my VPN?", on the home page. Some people bought VPNonly
 // for a VPN that can't hand out a WireGuard config, or without having a VPN
 // at all, so the answer sits before the buy button, the no's included.

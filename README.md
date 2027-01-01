@@ -267,7 +267,7 @@ zero-dependency, auditable version.
 
 There's also a menu bar app that does this with a list of every app on your
 Mac, a country and city picker, per-app switches (an open app restarts
-to join; switching it off is instant), and automatic updates. It's $19 once for two Macs:
+to join; switching it off is instant), and automatic updates. It's $29 once for two Macs:
 [vpnonly.app](https://vpnonly.app). Two-minute demo of the app:
 [youtu.be/C9L9OaURekc](https://youtu.be/C9L9OaURekc).
 
